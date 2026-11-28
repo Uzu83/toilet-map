@@ -16,7 +16,7 @@
 <!-- repo-map:auto:begin -->
 <!-- このブロックは scripts/generate-repo-map.mjs が再生成する。手で編集しない -->
 
-_最終生成: 2026-11-28T21:21:43.220Z / commit: b129a8b_
+_最終生成: 2026-11-28T21:27:18.722Z / commit: b1fc5fe_
 
 ### トップレベル構成
 
@@ -31,8 +31,8 @@ _最終生成: 2026-11-28T21:21:43.220Z / commit: b129a8b_
 | `.gitignore` | 1 |
 | `.gitleaks.toml` | 1 |
 | `AGENTS.md` | 1 |
-| `CLAUDE.md` | 3 |
-| `docs/` | 16 |
+| `CLAUDE.md` | 1 |
+| `docs/` | 14 |
 | `eslint.config.mjs` | 1 |
 | `messages/` | 4 |
 | `mise.toml` | 1 |
@@ -42,11 +42,11 @@ _最終生成: 2026-11-28T21:21:43.220Z / commit: b129a8b_
 | `postcss.config.mjs` | 1 |
 | `public/` | 8 |
 | `README.md` | 1 |
-| `REPO_MAP.md` | 3 |
+| `REPO_MAP.md` | 1 |
 | `scripts/` | 4 |
 | `sentry.edge.config.ts` | 1 |
 | `sentry.server.config.ts` | 1 |
-| `src/` | 165 |
+| `src/` | 167 |
 | `supabase/` | 21 |
 | `tsconfig.json` | 1 |
 | `vendor/` | 17 |
