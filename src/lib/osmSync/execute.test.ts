@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OsmToiletNode } from "@/lib/osm";
 import { INITIAL_CURSOR } from "@/lib/osmSync/cursor";
 import { parseExistingList, type OsmSyncDb } from "@/lib/osmSync/db";
@@ -153,5 +153,78 @@ describe("executeOsmSync", () => {
     expect(result.body.ok).toBe(true);
     expect(result.body.cursor?.prefectureCode).toBe("JP-02");
     expect(JSON.stringify(result.body)).not.toContain("投稿");
+  });
+  it("締め切りで apply が止まると、その県に留まったカーソルを partial で保存する", async () => {
+    const { db: inner, calls } = fakeDb({});
+    const clock = { now: 0 };
+    const db: OsmSyncDb = {
+      rpc: async (fn, args) => {
+        if (fn === "osm_sync_apply") clock.now += 20_000;
+        return inner.rpc(fn, args);
+      },
+    };
+    const result = await executeOsmSync(db, {
+      // 200 件ずつ 5 バッチ。1 バッチ 20 秒なので、45 秒の予算では 3 バッチ目（40 秒開始）まで。
+      fetchToilets: async () => Array.from({ length: 1_000 }, (_, i) => node(100 + i)),
+      now: () => clock.now,
+      sleep: async () => {},
+    });
+
+    const applies = calls.filter((call) => call.fn === "osm_sync_apply");
+    expect(applies).toHaveLength(3);
+    const finish = calls.find((call) => call.fn === "osm_sync_finish");
+    expect(finish?.args.p_status).toBe("partial");
+    expect(finish?.args.p_cursor).toMatchObject({ prefectureIndex: 0, tiles: null, consecutiveFailures: 0 });
+    expect(finish?.args.p_counts).toMatchObject({ inserted: 3 });
+    expect(String(finish?.args.p_error)).toMatch(/time budget/);
+    expect(calls[calls.length - 1]?.fn).toBe("osm_sync_finish");
+    expect(result.body.ok).toBe(true);
+    expect(result.body.cursor?.prefectureCode).toBe("JP-01");
+  });
+
+  describe("Overpass ミラーの回転", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    });
+
+    it("先頭ミラーが 12 秒で中断されても、再試行は次のミラーで成功し、県を進める", async () => {
+      vi.useFakeTimers();
+      const urls: string[] = [];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string, init: RequestInit) => {
+          urls.push(url);
+          // 最初の 1 回だけ先頭ミラーがハングする。
+          if (urls.length === 1) {
+            return new Promise<Response>((_, reject) => {
+              init.signal?.addEventListener("abort", () => {
+                const err = new Error("aborted");
+                err.name = "AbortError";
+                reject(err);
+              });
+            });
+          }
+          return new Response(
+            JSON.stringify({ elements: [{ type: "node", id: 9, lat: 35.1, lon: 139.2, tags: { amenity: "toilets" } }] }),
+            { status: 200 },
+          );
+        }),
+      );
+      const { db, calls } = fakeDb({});
+
+      const running = executeOsmSync(db, { sleep: async () => {} });
+      await vi.advanceTimersByTimeAsync(12_000);
+      const result = await running;
+
+      expect(urls[0]).toContain("overpass-api.de");
+      expect(urls[1]).toContain("overpass.kumi.systems");
+      const finish = calls.find((call) => call.fn === "osm_sync_finish");
+      expect(finish?.args.p_status).toBe("ok");
+      // 回転しなければ 3 回とも先頭のミラーで、県は分割されて進まない。
+      expect(result.body.prefectures?.[0]).toBe("JP-01");
+      expect(result.body.cursor?.prefectureIndex).toBeGreaterThanOrEqual(1);
+      expect(result.body.cursor?.tilesRemaining).toBe(0);
+    });
   });
 });

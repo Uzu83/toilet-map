@@ -158,6 +158,10 @@ export type OverpassQueryOptions = {
   // Overpass サーバー側の [timeout:N]。省略時は呼び出し元の従来値。
   timeoutSec?: number;
   signal?: AbortSignal;
+  // 最初に試すミラーの位置（OVERPASS_ENDPOINTS の添字、範囲外は循環）。省略時は 0。
+  // 週次同期は再試行ごとにずらす。先頭のミラーがクライアント側の中断まで応答しないとき、
+  // 同じミラーだけを叩き続けて残りの健全なミラーに届かなくなるのを防ぐ。
+  startEndpoint?: number;
   // [south, west, north, east]。都道府県エリアとの交差に使う。
   bbox?: [number, number, number, number];
 };
@@ -186,12 +190,20 @@ export function overpassRemarkError(remark: string | undefined): string | null {
   return null;
 }
 
+// 先頭を start 番目にして、残りを順に並べ直す。start は負数や範囲外でも循環させる。
+export function rotatedEndpoints(start = 0): string[] {
+  const len = OVERPASS_ENDPOINTS.length;
+  const offset = Number.isFinite(start) ? ((Math.trunc(start) % len) + len) % len : 0;
+  return [...OVERPASS_ENDPOINTS.slice(offset), ...OVERPASS_ENDPOINTS.slice(0, offset)];
+}
+
 async function postOverpass(
   query: string,
   signal?: AbortSignal,
+  startEndpoint = 0,
 ): Promise<{ elements: OverpassElement[] }> {
   const errors: string[] = [];
-  for (const endpoint of OVERPASS_ENDPOINTS) {
+  for (const endpoint of rotatedEndpoints(startEndpoint)) {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -220,6 +232,9 @@ async function postOverpass(
     } catch (err) {
       const aborted = signal?.aborted || (err instanceof Error && err.name === "AbortError");
       if (aborted) {
+        // 呼び出し側の中断（週次同期なら 1 回あたり 12 秒）は、その試行の残り時間が
+        // 尽きたという意味なので、ここで打ち切る。次のミラーへは呼び出し側が
+        // startEndpoint をずらした再試行で進む。
         errors.push(`${endpoint} -> timeout`);
         break;
       }
@@ -312,7 +327,7 @@ area["ISO3166-2"="${iso3166_2}"]->.a;
   relation["amenity"="toilets"](area.a)${box};
 );
 out center;`;
-  const json = await postOverpass(query, options?.signal);
+  const json = await postOverpass(query, options?.signal, options?.startEndpoint);
   return mapToiletElements(json.elements);
 }
 

@@ -1,5 +1,6 @@
 import { JP_PREFECTURES, type Prefecture } from "@/lib/regions";
 import { OSM_SYNC_MAX_CONSECUTIVE_FAILURES, OSM_SYNC_MAX_TILE_DEPTH } from "@/lib/osmSync/config";
+import { outlyingExtents } from "@/lib/osmSync/extents";
 
 // bbox = [south, west, north, east]。regions.ts と同じ並び。
 export type BBox = [number, number, number, number];
@@ -109,6 +110,13 @@ export function applyOutcome(cursor: OsmSyncCursor, outcome: UnitOutcome): Outco
       if (children) {
         const rest = cursor.tiles?.slice(1) ?? [];
         const childTiles = children.map((child) => ({ bbox: child, depth: depth + 1 }));
+        // 県全体（depth 0）を置き換えるときだけ、概算 bbox の外にある離島も別タイルで足す。
+        // タイルの分割では足さない（親タイルがすでに離島を別タイルとして持っている）。
+        if (!current) {
+          for (const extent of outlyingExtents(cursorPrefecture(cursor))) {
+            childTiles.push({ bbox: extent, depth: depth + 1 });
+          }
+        }
         return {
           cursor: {
             ...cursor,

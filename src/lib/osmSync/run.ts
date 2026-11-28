@@ -14,6 +14,7 @@ import {
   type BBox,
   type OsmSyncCursor,
 } from "@/lib/osmSync/cursor";
+import { SyncDeadlineError } from "@/lib/osmSync/db";
 import { planOsmSync, type ExistingToilet, type OsmSyncOp, type OsmSyncPlan } from "@/lib/osmSync/policy";
 import { sanitizeSyncError } from "@/lib/osmSync/sanitize";
 
@@ -59,9 +60,13 @@ export type RunOsmSyncDeps = {
     bbox: BBox | null;
     timeoutSec: number;
     timeoutMs: number;
+    // 同じ単位の何回目の試行か（0 始まり）。再試行ごとに別のミラーから始めるために使う。
+    attempt: number;
   }) => Promise<OsmToiletNode[]>;
-  lookup: (osmIds: number[]) => Promise<ExistingToilet[]>;
-  apply: (ops: OsmSyncOp[]) => Promise<ApplyCounts>;
+  // control.hasTime は実行の締め切り前かどうか。DB のバッチごとに見て、締め切りを過ぎたら
+  // SyncDeadlineError を投げて止める。
+  lookup: (osmIds: number[], control: { hasTime: () => boolean }) => Promise<ExistingToilet[]>;
+  apply: (ops: OsmSyncOp[], control: { hasTime: () => boolean }) => Promise<ApplyCounts>;
 };
 
 const ZERO_APPLY: ApplyCounts = {
@@ -91,11 +96,16 @@ export async function runOsmSyncChunk(deps: RunOsmSyncDeps): Promise<ChunkResult
   let fetched = 0;
   let skippedUnits = 0;
   let anySuccess = false;
+  // 締め切りで止まったとき、DB に 1 バッチでも書けたか。成功した県が無くても「進んだ」と数える。
+  let anyProgress = false;
   let lastError: string | null = null;
   const counts = { ...ZERO_APPLY };
   const prefectureCodes: string[] = [];
 
   const remain = () => budgetMs - (now() - started);
+  // Overpass だけでなく DB の lookup/apply もこの締め切りを超えて始めない。
+  // 超えるとプラットフォーム（60 秒）に殺され、finishSync でカーソルを保存できなくなる。
+  const control = { hasTime: () => remain() > 0 };
 
   while (queries < maxQueries) {
     if (remain() < attemptTimeoutMs + 1_000) break;
@@ -117,6 +127,7 @@ export async function runOsmSyncChunk(deps: RunOsmSyncDeps): Promise<ChunkResult
           bbox: tile?.bbox ?? null,
           timeoutSec: overpassTimeoutSec,
           timeoutMs: attemptTimeoutMs,
+          attempt,
         });
         attemptError = null;
         break;
@@ -148,14 +159,30 @@ export async function runOsmSyncChunk(deps: RunOsmSyncDeps): Promise<ChunkResult
 
     try {
       const ids = uniqueOsmIds(nodes);
-      const existing = ids.length > 0 ? await deps.lookup(ids) : [];
+      const existing = ids.length > 0 ? await deps.lookup(ids, control) : [];
       const plan = planOsmSync(nodes, existing);
       addPlan(counts, plan);
       if (plan.ops.length > 0) {
-        const applied = await deps.apply(plan.ops);
+        const applied = await deps.apply(plan.ops, control);
         addApply(counts, applied);
       }
     } catch (err) {
+      if (err instanceof SyncDeadlineError) {
+        // 締め切りによる停止。失敗ではないので、カーソルはこの県/タイルに置いたまま保存する。
+        // 書き込み済みの分は次回 unchanged になり、残りだけが書かれる（再開できる）。
+        // 何も進まないまま止まったときだけ失敗に数え、同じ地点で永久に詰まるのを防ぐ。
+        lastError = sanitizeSyncError(err);
+        if (err.partial) {
+          addApply(counts, err.partial);
+          if (hasWrites(err.partial)) anyProgress = true;
+        }
+        if (!anySuccess && !anyProgress) {
+          const outcome = applyOutcome(cursor, { type: "failure" });
+          cursor = outcome.cursor;
+          if (outcome.skippedUnit) skippedUnits += 1;
+        }
+        break;
+      }
       lastError = sanitizeSyncError(err);
       const outcome = applyOutcome(cursor, { type: "failure" });
       cursor = outcome.cursor;
@@ -172,7 +199,7 @@ export async function runOsmSyncChunk(deps: RunOsmSyncDeps): Promise<ChunkResult
   }
 
   let status: SyncRunStatus;
-  if (lastError && anySuccess) status = "partial";
+  if (lastError && (anySuccess || anyProgress)) status = "partial";
   else if (lastError) status = "error";
   else status = "ok";
 
@@ -202,6 +229,10 @@ function uniqueOsmIds(nodes: OsmToiletNode[]): number[] {
     ids.push(node.osmId);
   }
   return ids;
+}
+
+function hasWrites(applied: ApplyCounts): boolean {
+  return Object.values(applied).some((n) => n > 0);
 }
 
 function addPlan(counts: ApplyCounts, plan: OsmSyncPlan) {

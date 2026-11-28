@@ -74,7 +74,7 @@ export async function executeOsmSync(
       sleep: deps.sleep,
       fetchToilets:
         deps.fetchToilets ??
-        (async ({ code, bbox, timeoutSec, timeoutMs }) => {
+        (async ({ code, bbox, timeoutSec, timeoutMs, attempt }) => {
           const ac = new AbortController();
           const timer = setTimeout(() => ac.abort(), timeoutMs);
           try {
@@ -82,13 +82,14 @@ export async function executeOsmSync(
               timeoutSec,
               bbox: bbox ?? undefined,
               signal: ac.signal,
+              startEndpoint: attempt,
             });
           } finally {
             clearTimeout(timer);
           }
         }),
-      lookup: (osmIds) => lookupExisting(db, osmIds),
-      apply: (ops) => applyOps(db, ops),
+      lookup: (osmIds, control) => lookupExisting(db, osmIds, control),
+      apply: (ops, control) => applyOps(db, ops, control),
     });
     cursor = result.cursor;
 

@@ -45,9 +45,30 @@ export async function claimSync(db: OsmSyncDb, leaseSeconds: number): Promise<Cl
   return { acquired: true, cursor: row.cursor, runId: row.run_id };
 }
 
-export async function lookupExisting(db: OsmSyncDb, osmIds: number[]): Promise<ExistingToilet[]> {
+// 実行の締め切りを過ぎたので、次のバッチを始めずに止めた。
+// partial は止めるまでに書き込みが済んだ分（lookup 中なら null）。osm_sync_apply は
+// 冪等（変わった行だけ書く）なので、次回は同じ県/タイルをやり直しても済んだ分は
+// unchanged になり、残りだけが書き込まれる。
+export class SyncDeadlineError extends Error {
+  readonly partial: ApplyCounts | null;
+  constructor(phase: "lookup" | "apply", partial: ApplyCounts | null = null) {
+    super(`osm sync time budget reached during ${phase}`);
+    this.name = "SyncDeadlineError";
+    this.partial = partial;
+  }
+}
+
+// hasTime が false を返したら、次の RPC バッチを始めない。
+export type BatchControl = { hasTime?: () => boolean };
+
+export async function lookupExisting(
+  db: OsmSyncDb,
+  osmIds: number[],
+  control: BatchControl = {},
+): Promise<ExistingToilet[]> {
   const rows: ExistingToilet[] = [];
   for (let i = 0; i < osmIds.length; i += OSM_SYNC_LOOKUP_CHUNK) {
+    if (control.hasTime && !control.hasTime()) throw new SyncDeadlineError("lookup");
     const slice = osmIds.slice(i, i + OSM_SYNC_LOOKUP_CHUNK);
     const { data, error } = await db.rpc("osm_sync_lookup", { p_osm_ids: slice });
     if (error) throw error;
@@ -56,7 +77,11 @@ export async function lookupExisting(db: OsmSyncDb, osmIds: number[]): Promise<E
   return rows;
 }
 
-export async function applyOps(db: OsmSyncDb, ops: OsmSyncOp[]): Promise<ApplyCounts> {
+export async function applyOps(
+  db: OsmSyncDb,
+  ops: OsmSyncOp[],
+  control: BatchControl = {},
+): Promise<ApplyCounts> {
   const totals: ApplyCounts = {
     inserted: 0,
     updated: 0,
@@ -66,6 +91,7 @@ export async function applyOps(db: OsmSyncDb, ops: OsmSyncOp[]): Promise<ApplyCo
     skippedInvalid: 0,
   };
   for (const part of chunkOps(ops, OSM_SYNC_APPLY_CHUNK)) {
+    if (control.hasTime && !control.hasTime()) throw new SyncDeadlineError("apply", { ...totals });
     const { data, error } = await db.rpc("osm_sync_apply", { p_ops: part });
     if (error) throw error;
     const counts = parseApplyCounts(data);

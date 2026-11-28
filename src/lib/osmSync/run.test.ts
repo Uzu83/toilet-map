@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { OsmToiletNode } from "@/lib/osm";
 import { INITIAL_CURSOR, type OsmSyncCursor } from "@/lib/osmSync/cursor";
 import type { ExistingToilet, OsmSyncOp } from "@/lib/osmSync/policy";
+import { applyOps, lookupExisting, SyncDeadlineError, type OsmSyncDb } from "@/lib/osmSync/db";
 import { runOsmSyncChunk, type ApplyCounts } from "@/lib/osmSync/run";
 
 function node(osmId: number, overrides: Partial<OsmToiletNode> = {}): OsmToiletNode {
@@ -195,5 +196,166 @@ describe("runOsmSyncChunk", () => {
     });
     expect(ops.every((op) => op.op === "insert" || op.op === "update")).toBe(true);
     expect(JSON.stringify(ops)).not.toContain('"op":"delete"');
+  });
+
+  describe("DB 処理中の締め切り", () => {
+    const applyRow = {
+      inserted: 200,
+      updated: 0,
+      skipped_user: 0,
+      skipped_protected: 0,
+      unchanged: 0,
+      skipped_invalid: 0,
+    };
+
+    // RPC 1 回ごとに時計が進む DB。apply 1 バッチ 1 秒、lookup 1 バッチ 1 秒。
+    function slowDb(clock: { now: number }, stepMs: number) {
+      const calls: string[] = [];
+      const db: OsmSyncDb = {
+        rpc: async (fn) => {
+          calls.push(fn);
+          clock.now += stepMs;
+          if (fn === "osm_sync_lookup") return { data: [], error: null };
+          return { data: applyRow, error: null };
+        },
+      };
+      return { db, calls };
+    }
+
+    const manyNodes = (n: number) => Array.from({ length: n }, (_, i) => node(1000 + i));
+
+    it("apply の途中で締め切りに達したら次のバッチを始めず、カーソルは同じ県に残して保存できる", async () => {
+      const clock = { now: 0 };
+      const { db, calls } = slowDb(clock, 1_000);
+      // 予算 10 秒。fetch に 2 秒、lookup に 2 秒（2 バッチ）、apply は 200 件 × 10 バッチ（各 1 秒）のうち途中まで。
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        maxQueries: 4,
+        budgetMs: 10_000,
+        attemptTimeoutMs: 1_000,
+        gapMs: 0,
+        now: () => clock.now,
+        sleep: async () => {},
+        fetchToilets: async () => {
+          clock.now += 2_000;
+          return manyNodes(2_000);
+        },
+        lookup: (ids, control) => lookupExisting(db, ids, control),
+        apply: (ops, control) => applyOps(db, ops, control),
+      });
+
+      // 10 秒を超えて RPC を始めない（締め切りは now < 10_000）。
+      expect(clock.now).toBeLessThanOrEqual(10_000);
+      expect(calls.filter((fn) => fn === "osm_sync_apply").length).toBeLessThan(10);
+      // 書けた分は数え、カーソルは進めない（次回は同じ県から。書き込み済みは unchanged になる）。
+      expect(result.inserted).toBeGreaterThan(0);
+      expect(result.inserted).toBe(calls.filter((fn) => fn === "osm_sync_apply").length * 200);
+      expect(result.cursor.prefectureIndex).toBe(0);
+      expect(result.cursor.tiles).toBeNull();
+      expect(result.cursor.consecutiveFailures).toBe(0);
+      expect(result.status).toBe("partial");
+      expect(result.error).toMatch(/time budget/);
+      expect(result.queries).toBe(1);
+    });
+
+    it("lookup の途中で締め切りに達したら apply へ進まない", async () => {
+      const clock = { now: 0 };
+      const { db, calls } = slowDb(clock, 3_000);
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        maxQueries: 4,
+        budgetMs: 8_000,
+        attemptTimeoutMs: 1_000,
+        gapMs: 0,
+        now: () => clock.now,
+        sleep: async () => {},
+        fetchToilets: async () => {
+          clock.now += 1_000;
+          // lookup は 1000 件ごとの 3 バッチ。
+          return manyNodes(3_000);
+        },
+        lookup: (ids, control) => lookupExisting(db, ids, control),
+        apply: (ops, control) => applyOps(db, ops, control),
+      });
+
+      expect(calls).toEqual(["osm_sync_lookup", "osm_sync_lookup", "osm_sync_lookup"].slice(0, calls.length));
+      expect(calls.includes("osm_sync_apply")).toBe(false);
+      expect(result.cursor.prefectureIndex).toBe(0);
+      expect(result.error).toMatch(/time budget/);
+      // 何も書けず他に成功も無いので、同じ地点で詰まらないよう失敗 1 回に数える。
+      expect(result.cursor.consecutiveFailures).toBe(1);
+      expect(result.status).toBe("error");
+    });
+
+    it("先に成功した県があれば、締め切り停止は失敗に数えずその県のカーソルを保つ", async () => {
+      const clock = { now: 0 };
+      let fetches = 0;
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        maxQueries: 4,
+        budgetMs: 10_000,
+        attemptTimeoutMs: 1_000,
+        gapMs: 0,
+        now: () => clock.now,
+        sleep: async () => {},
+        fetchToilets: async () => {
+          fetches += 1;
+          clock.now += 1_000;
+          return [node(fetches)];
+        },
+        lookup: async () => [],
+        apply: async (ops) => {
+          // 2 件目の県で締め切りを超える。
+          if (fetches === 2) {
+            clock.now += 20_000;
+            throw new SyncDeadlineError("apply", { ...ZERO });
+          }
+          return { ...ZERO, inserted: ops.length };
+        },
+      });
+
+      expect(result.cursor.prefectureIndex).toBe(1);
+      expect(result.cursor.consecutiveFailures).toBe(0);
+      expect(result.status).toBe("partial");
+      expect(result.prefectureCodes).toEqual(["JP-01", "JP-02"]);
+    });
+
+    it("締め切り前なら hasTime は真で、従来どおり最後まで書く", async () => {
+      const clock = { now: 0 };
+      const { db, calls } = slowDb(clock, 10);
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        maxQueries: 1,
+        budgetMs: 45_000,
+        now: () => clock.now,
+        sleep: async () => {},
+        fetchToilets: async () => manyNodes(1_000),
+        lookup: (ids, control) => lookupExisting(db, ids, control),
+        apply: (ops, control) => applyOps(db, ops, control),
+      });
+      expect(calls.filter((fn) => fn === "osm_sync_apply")).toHaveLength(5);
+      expect(result.status).toBe("ok");
+      expect(result.cursor.prefectureIndex).toBe(1);
+    });
+  });
+
+  it("再試行ごとに attempt を渡す（別のミラーから始めるため）", async () => {
+    const attempts: number[] = [];
+    await runOsmSyncChunk({
+      cursor: INITIAL_CURSOR,
+      maxQueries: 1,
+      maxAttempts: 3,
+      budgetMs: 60_000,
+      attemptTimeoutMs: 1_000,
+      now: () => 0,
+      sleep: async () => {},
+      fetchToilets: async ({ attempt }) => {
+        attempts.push(attempt);
+        throw new Error("mirror -> timeout");
+      },
+      lookup: async () => [],
+      apply: async () => ZERO,
+    });
+    expect(attempts).toEqual([0, 1, 2]);
   });
 });
