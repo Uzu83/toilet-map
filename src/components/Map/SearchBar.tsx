@@ -151,7 +151,13 @@ export function SearchBar() {
   const showNoResults = open && results.length === 0 && q.trim().length > 0 && !busy;
 
   return (
-    <div className="absolute left-1/2 top-16 z-1000 w-full max-w-md -translate-x-1/2 px-2">
+    /*
+      WHY (max-[36rem]:pr-16):
+        方位バッジ(.map-compass)は right: 0.75rem・幅 40px で、検索行(top-16)と縦に重なる。
+        検索は w-full max-w-md のため、ビューポートが約 33.5rem 以下だと右端がバッジに食われる。
+        狭い幅だけ右パディング 4rem を取り、バッジとの間を空ける。広い画面では中央寄せのまま。
+    */
+    <div className="absolute left-1/2 top-16 z-1000 w-full max-w-md -translate-x-1/2 pl-2 pr-2 max-[36rem]:pr-16">
       <div className="relative">
         {/*
           WHY (min-h-11 の理由):
