@@ -18,7 +18,7 @@ export function KoFiHeaderLink({ label, className }: Props) {
       onClick={() => trackEvent("ko_fi_click", { source: "header" })}
       className={className}
     >
-      ☕ {label}
+      {label}
     </a>
   );
 }

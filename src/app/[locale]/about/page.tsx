@@ -57,7 +57,7 @@ export default async function AboutPage({
   const areas = FEATURED_AREA_SLUGS.map((s) => findArea(s)).filter((a): a is NonNullable<typeof a> => !!a);
 
   return (
-    <article className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+    <article className="site-article space-y-5">
       {/*
         WHY (bg-blue-600 px-4 rounded-full ボタン化の理由):
           旧実装は text-xs・padding 無しのテキストリンク(実寸 ≈ 16px)で、SSR ページへの
@@ -71,7 +71,7 @@ export default async function AboutPage({
       */}
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="site-text-link"
       >
         {tn("backToMap")}
       </Link>
@@ -79,27 +79,27 @@ export default async function AboutPage({
            旧実装は tn("about")("ヘルプ")を使っていたが、ホームのパンくずは "ホーム/Home/홈/首页" が正しい。
            tn("about") は nav メニューラベルであり、パンくずの Home ラベルとは意味が違う。 */}
       <Breadcrumbs items={[{ label: t("breadcrumbHome"), href: "/" }, { label: t("title") }]} />
-      <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{t("title")}</h1>
+      <h1>{t("title")}</h1>
       <p>{t("intro")}</p>
 
-      <h2 className="pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">{t("sectionFaq")}</h2>
+      <h2>{t("sectionFaq")}</h2>
       <div className="space-y-4">
         {faqItems.map((it, i) => (
           <div key={i}>
-            <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">{it.q}</h3>
+            <h3 className="font-semibold">{it.q}</h3>
             <p className="mt-1">{it.a}</p>
           </div>
         ))}
       </div>
 
-      <h2 className="pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">{t("sectionAreas")}</h2>
+      <h2>{t("sectionAreas")}</h2>
       <p>{t("areasIntro")}</p>
       <ul className="flex flex-wrap gap-2">
         {areas.map((a) => (
           <li key={a.slug}>
             <Link
               href={`/area/${a.slug}`}
-              className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs text-blue-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
+              className="site-text-link text-xs"
             >
               {areaLabel(a, tan)}
             </Link>
@@ -107,21 +107,21 @@ export default async function AboutPage({
         ))}
       </ul>
 
-      <h2 className="pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">{t("sectionOperator")}</h2>
+      <h2>{t("sectionOperator")}</h2>
       <p>{t("operatorLine", { team: SITE_TEAM })}</p>
-      <ul className="flex flex-wrap gap-3 text-xs text-blue-600">
+      <ul className="flex flex-wrap gap-3 text-xs">
         <li>
-          <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer" className="hover:underline">
+          <a href={CONTACT_FORM_URL} target="_blank" rel="noopener noreferrer" className="site-inline-link">
             {tn("feedback")}
           </a>
         </li>
         <li>
-          <Link href="/privacy" className="hover:underline">
+          <Link href="/privacy" className="site-inline-link">
             {tn("privacy")}
           </Link>
         </li>
         <li>
-          <Link href="/terms" className="hover:underline">
+          <Link href="/terms" className="site-inline-link">
             {tn("terms")}
           </Link>
         </li>

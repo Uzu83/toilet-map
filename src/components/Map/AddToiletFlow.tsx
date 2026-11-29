@@ -120,30 +120,30 @@ export function AddToiletFlow() {
   // ── 申請フォーム(位置確定後) ─────────────────────────────────
   if (addMode && step === "form") {
     return (
-      <div className="fixed inset-0 z-2000 flex items-end justify-center bg-black/50 p-2 sm:items-center sm:p-4">
-        <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-zinc-900">
+      <div className="site-overlay">
+        <div className="site-dialog max-h-[90vh]">
           <div className="mb-3 flex items-start justify-between gap-3">
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+            <h3 className="text-base font-bold text-[var(--ink)]">
               {t("title")}
             </h3>
             <button
               type="button"
               onClick={() => setAddMode(false)}
               aria-label={t("close")}
-              className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="site-icon-btn"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {doneMsg ? (
-            <p className="rounded-lg bg-emerald-50 p-4 text-center text-sm text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+            <p className="border border-[var(--rule)] p-4 text-center text-sm text-[var(--ink)]">
               {doneMsg}
             </p>
           ) : (
             <>
               <fieldset className="mb-4">
-                <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                   {t("name")}
                 </legend>
                 <input
@@ -151,12 +151,12 @@ export function AddToiletFlow() {
                   value={name}
                   onChange={(e) => setName(e.target.value.slice(0, 120))}
                   placeholder={t("namePlaceholder")}
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                  className="site-field"
                 />
               </fieldset>
 
               <fieldset className="mb-4">
-                <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                   {t("access")}
                 </legend>
                 <div className="grid grid-cols-3 gap-2">
@@ -168,14 +168,14 @@ export function AddToiletFlow() {
                         key={k}
                         type="button"
                         onClick={() => setAccessLevel(k)}
-                        className="flex flex-col items-center gap-1 rounded-lg border-2 p-3 text-xs font-medium transition"
+                        className="flex min-h-11 flex-col items-center gap-1 border p-3 text-xs font-medium"
                         style={{
-                          borderColor: active ? color : "transparent",
-                          backgroundColor: active ? `${color}10` : "var(--color-muted, #f4f4f5)",
-                          color: active ? color : "#52525b",
+                          borderColor: active ? "var(--ink)" : "var(--rule)",
+                          backgroundColor: active ? "var(--tint)" : "var(--paper)",
+                          color: "var(--ink)",
                         }}
                       >
-                        <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color }} />
+                        <span className="h-3 w-3" style={{ backgroundColor: color }} />
                         {ta(`${k}.label`)}
                       </button>
                     );
@@ -199,7 +199,7 @@ export function AddToiletFlow() {
               />
 
               <fieldset className="mb-4">
-                <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                   {t("comment")}
                 </legend>
                 <textarea
@@ -207,18 +207,18 @@ export function AddToiletFlow() {
                   onChange={(e) => setComment(e.target.value.slice(0, 500))}
                   rows={3}
                   placeholder={t("commentPlaceholder")}
-                  className="w-full resize-none rounded-lg border border-zinc-200 p-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                  className="site-field min-h-24 resize-none"
                 />
               </fieldset>
 
-              <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">{t("warning")}</p>
-              {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+              <p className="site-note mb-3">{t("warning")}</p>
+              {error && <p className="mb-3 text-sm font-semibold text-[var(--ink)]">{error}</p>}
 
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setStep("pick")}
-                  className="h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  className="site-btn-secondary h-12 flex-1"
                 >
                   {t("back")}
                 </button>
@@ -226,7 +226,7 @@ export function AddToiletFlow() {
                   type="button"
                   onClick={submit}
                   disabled={submitting}
-                  className="h-12 flex-[2] rounded-lg bg-indigo-600 text-base font-semibold text-white shadow hover:bg-indigo-700 disabled:opacity-50"
+                  className="site-btn h-12 flex-[2] text-base"
                 >
                   {submitting ? t("submitting") : t("submit")}
                 </button>
@@ -244,22 +244,22 @@ export function AddToiletFlow() {
       <>
         {/* 中央固定ピン(地図の中心に重ねる。pointer-events none で地図操作を透過) */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-1000 -translate-x-1/2 -translate-y-full">
-          <MapPin className="h-10 w-10 fill-indigo-600/30 text-indigo-600 drop-shadow" />
+          <MapPin className="h-10 w-10 text-[var(--ink)]" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 z-1000 flex flex-col gap-2 bg-gradient-to-t from-black/60 to-transparent p-4 pt-10">
-          <p className="text-center text-sm font-medium text-white drop-shadow">{t("hint")}</p>
+        <div className="absolute inset-x-0 bottom-0 z-1000 flex flex-col gap-2 border-t border-[var(--rule)] bg-[var(--paper)] p-4">
+          <p className="text-center text-sm font-medium text-[var(--ink)]">{t("hint")}</p>
           <div className="mx-auto flex w-full max-w-md gap-2">
             <button
               type="button"
               onClick={() => setAddMode(false)}
-              className="h-12 flex-1 rounded-lg bg-white/90 text-sm font-semibold text-zinc-700 shadow hover:bg-white"
+              className="site-btn-secondary h-12 flex-1"
             >
               {t("cancel")}
             </button>
             <button
               type="button"
               onClick={() => setStep("form")}
-              className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-lg bg-indigo-600 text-base font-semibold text-white shadow hover:bg-indigo-700"
+              className="site-btn h-12 flex-[2] text-base"
             >
               <Check className="h-5 w-5" />
               {t("confirmLocation")}
@@ -278,7 +278,7 @@ export function AddToiletFlow() {
     <button
       type="button"
       onClick={startAdd}
-      className="absolute bottom-24 right-4 z-1000 flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg hover:bg-indigo-700"
+      className="site-btn absolute bottom-24 right-4 z-1000 h-12"
     >
       <Plus className="h-5 w-5" />
       {t("entry")}
@@ -336,42 +336,42 @@ function ConfirmPendingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-2000 flex items-end justify-center bg-black/50 p-2 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl dark:bg-zinc-900">
+    <div className="site-overlay">
+      <div className="site-dialog">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <span className="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+              <span className="facility-label text-[10px] font-semibold">
                 {t("pendingBadge")}
               </span>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+              <h3 className="text-base font-bold text-[var(--ink)]">
                 {t("pendingConfirm")}
               </h3>
             </div>
-            <p className="text-xs text-zinc-500">{target.name ?? tp("unnamed")}</p>
+            <p className="site-note">{target.name ?? tp("unnamed")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="site-icon-btn"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         {doneMsg ? (
-          <p className="rounded-lg bg-emerald-50 p-4 text-center text-sm text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+          <p className="border border-[var(--rule)] p-4 text-center text-sm text-[var(--ink)]">
             {doneMsg}
           </p>
         ) : (
           <>
-            <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-300">{t("warning")}</p>
-            {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+            <p className="mb-4 text-sm text-[var(--ink)]">{t("warning")}</p>
+            {error && <p className="mb-3 text-sm font-semibold text-[var(--ink)]">{error}</p>}
             <button
               type="button"
               onClick={confirmExisting}
               disabled={submitting}
-              className="h-12 w-full rounded-lg bg-indigo-600 text-base font-semibold text-white shadow hover:bg-indigo-700 disabled:opacity-50"
+              className="site-btn h-12 w-full text-base"
             >
               {submitting ? t("submitting") : t("pendingConfirm")}
             </button>
@@ -397,7 +397,7 @@ function BoolToggle({
 }) {
   return (
     <fieldset className="mb-4">
-      <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+      <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
         {label}
       </legend>
       <div className="flex gap-2">
@@ -409,10 +409,10 @@ function BoolToggle({
             key={String(o.v)}
             type="button"
             onClick={() => onChange(value === o.v ? null : o.v)}
-            className={`flex-1 rounded-lg border px-3 py-2 text-sm transition ${
+            className={`flex min-h-11 flex-1 items-center justify-center border px-3 py-2 text-sm ${
               value === o.v
-                ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200"
-                : "border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                ? "border-[var(--ink)] bg-[var(--tint)] font-semibold text-[var(--ink)]"
+                : "border-[var(--rule)] text-[var(--muted)]"
             }`}
           >
             {o.label}

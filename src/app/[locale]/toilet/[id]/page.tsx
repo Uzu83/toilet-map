@@ -148,27 +148,27 @@ export default async function ToiletPage({
   ];
 
   return (
-    <article className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+    <article className="site-article space-y-5">
       {/* WHY: テキストリンク(16px)→ 明確な filled ボタン(44px)に変更。Google 流入をアプリに送客する導線強化 + WCAG 2.5.5 タップ領域確保 */}
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="site-text-link"
       >
         {tn("backToMap")}
       </Link>
       <Breadcrumbs items={crumbs} />
 
       <header className="space-y-2">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{name}</h1>
+        <h1>{name}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <AccessChip level={access} label={access ? ta(`${access}.label`) : tp("noRating")} />
           {unconfirmed && (
-            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+            <span className="facility-label text-[var(--muted)]">
               {tp("unconfirmed")}
             </span>
           )}
         </div>
-        {access && <p className="text-zinc-500 dark:text-zinc-400">{ta(`${access}.desc`)}</p>}
+        {access && <p className="text-[var(--muted)]">{ta(`${access}.desc`)}</p>}
       </header>
 
       <dl className="grid gap-2">
@@ -178,13 +178,13 @@ export default async function ToiletPage({
             {toilet.avg_rating != null ? (
               <>
                 ★ {toilet.avg_rating.toFixed(1)}{" "}
-                <span className="text-zinc-500 dark:text-zinc-400">
+                <span className="text-[var(--muted)]">
                   ({tt("ratingCount", { count: toilet.review_count })}
                   {toilet.review_count > 0 && toilet.review_count < 10 ? ` · ${tp("ratingNote")}` : ""})
                 </span>
               </>
             ) : (
-              <span className="text-zinc-500 dark:text-zinc-400">{tt("noRating")}</span>
+              <span className="text-[var(--muted)]">{tt("noRating")}</span>
             )}
           </dd>
         </div>
@@ -203,7 +203,7 @@ export default async function ToiletPage({
       </dl>
 
       {unconfirmed && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="site-note">
           {tt("unconfirmedNote")}
         </p>
       )}
@@ -211,7 +211,7 @@ export default async function ToiletPage({
       <div className="grid gap-2 sm:grid-cols-2">
         <a
           href={mapHref}
-          className="flex h-12 items-center justify-center rounded-lg bg-blue-600 text-sm font-semibold text-white shadow hover:bg-blue-700 active:scale-[0.99]"
+          className="site-btn h-12"
         >
           {tt("viewOnMap")}
         </a>
@@ -219,7 +219,7 @@ export default async function ToiletPage({
           href={gmapsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-12 items-center justify-center rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className="site-btn-secondary h-12"
         >
           {tt("openInGoogleMaps")}
         </a>
@@ -232,15 +232,15 @@ export default async function ToiletPage({
           indexable は従来通り(近傍 0 件なら noNearby を表示)。 */}
       {showNearby && (
         <section>
-          <h2 className="pb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">{tt("nearbyTitle")}</h2>
+          <h2>{tt("nearbyTitle")}</h2>
           {nearby.length > 0 ? (
-            <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <ul className="divide-y divide-[var(--rule)]">
               {nearby.map((n) => (
                 <NearbyRow key={n.id} from={toilet} toilet={n} />
               ))}
             </ul>
           ) : (
-            <p className="text-zinc-500 dark:text-zinc-400">{tt("noNearby")}</p>
+            <p className="text-[var(--muted)]">{tt("noNearby")}</p>
           )}
         </section>
       )}
@@ -250,7 +250,7 @@ export default async function ToiletPage({
           <li>
             <Link
               href={`/area/${area.slug}`}
-              className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs text-blue-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
+              className="site-text-link text-xs"
             >
               {tt("relatedAreaPrefix")} {areaName}
             </Link>
@@ -259,7 +259,7 @@ export default async function ToiletPage({
         <li>
           <Link
             href="/about"
-            className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs text-blue-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
+            className="site-text-link text-xs"
           >
             {tn("about")}
           </Link>
@@ -303,7 +303,7 @@ async function NearbyRow({ from, toilet }: { from: Toilet; toilet: Toilet }) {
     <span className="flex items-center justify-between gap-2 w-full">
       <span className="min-w-0 truncate">{name}</span>
       <span className="flex shrink-0 items-center gap-2">
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">{dist}</span>
+        <span className="text-xs text-[var(--muted)]">{dist}</span>
         <AccessChip level={access} label={access ? ta(`${access}.label`) : tp("noRating")} size="sm" />
       </span>
     </span>
@@ -313,13 +313,13 @@ async function NearbyRow({ from, toilet }: { from: Toilet; toilet: Toilet }) {
     <li className="py-2">
       {indexable ? (
         // indexable: <Link> でクローラが辿れる通常リンク
-        <Link href={`/toilet/${toilet.id}`} className="flex items-center justify-between gap-2 hover:text-blue-700">
+        <Link href={`/toilet/${toilet.id}`} className="flex items-center justify-between gap-2 hover:underline">
           {inner}
         </Link>
       ) : (
         // non-indexable: <a>/<Link> を一切描画しない。ユーザーには表示するが bot は辿れない。
         // text-zinc-500 でリンク色(blue)を外して非インタラクティブと示唆する。
-        <div className="flex items-center justify-between gap-2 text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between gap-2 text-[var(--muted)]">
           {inner}
         </div>
       )}

@@ -122,22 +122,22 @@ export default async function AreaPage({
   const viewAreaHref = `/?lat=${view.lat}&lng=${view.lng}&zoom=${view.zoom}`;
 
   return (
-    <article className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+    <article className="site-article space-y-5">
       {/* WHY: テキストリンク(16px)→ 明確な filled ボタン(44px)に変更。Google 流入をアプリに送客する導線強化 + WCAG 2.5.5 タップ領域確保 */}
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="site-text-link"
       >
         {tn("backToMap")}
       </Link>
       <Breadcrumbs items={[{ label: t("breadcrumbHome"), href: "/" }, { label }]} />
-      <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{heading}</h1>
+      <h1>{heading}</h1>
       <p>{t("intro", { label })}</p>
-      <p className="text-zinc-500 dark:text-zinc-400">{t("countLine", { count })}</p>
+      <p className="text-[var(--muted)]">{t("countLine", { count })}</p>
       {/* WHY: h-10=40px → min-h-11=44px に変更。WCAG 2.5.5 44px 目安に合わせる */}
       <Link
         href={viewAreaHref}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow hover:bg-blue-700"
+        className="site-btn"
       >
         {t("viewAreaOnMap")}
       </Link>
@@ -147,28 +147,28 @@ export default async function AreaPage({
 
       {toilets.length > 0 ? (
         <section>
-          <h2 className="pb-1 pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          <h2>
             {t("listHeading")}
           </h2>
-          <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="divide-y divide-[var(--rule)]">
             {toilets.map((toilet) => (
               <AreaToiletRow key={toilet.id} toilet={toilet} />
             ))}
           </ul>
         </section>
       ) : (
-        <p className="rounded-lg bg-zinc-50 px-3 py-2 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+        <p className="site-note">
           {t("empty")}
         </p>
       )}
 
-      <h2 className="pt-4 text-lg font-semibold text-zinc-900 dark:text-zinc-50">{t("otherAreas")}</h2>
+      <h2>{t("otherAreas")}</h2>
       <ul className="flex flex-wrap gap-2">
         {related.map((a) => (
           <li key={a.slug}>
             <Link
               href={`/area/${a.slug}`}
-              className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs text-blue-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
+              className="site-text-link text-xs"
             >
               {areaLabel(a, tan)}
             </Link>
@@ -177,7 +177,7 @@ export default async function AreaPage({
         <li>
           <Link
             href="/about"
-            className="inline-block rounded-full bg-zinc-100 px-3 py-1 text-xs text-blue-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-blue-300 dark:hover:bg-zinc-700"
+            className="site-text-link text-xs"
           >
             {tn("about")}
           </Link>
@@ -224,7 +224,7 @@ async function AreaToiletRow({ toilet }: { toilet: Toilet }) {
       <span className="min-w-0 truncate">{name}</span>
       <span className="flex shrink-0 items-center gap-2">
         {toilet.review_count >= 10 && toilet.avg_rating != null && (
-          <span className="text-xs text-amber-600">★ {toilet.avg_rating.toFixed(1)}</span>
+          <span className="text-xs text-[var(--ink)]">★ {toilet.avg_rating.toFixed(1)}</span>
         )}
         <AccessChip
           level={access}
@@ -241,14 +241,14 @@ async function AreaToiletRow({ toilet }: { toilet: Toilet }) {
         // indexable: <Link> でクローラが辿れる通常リンク
         <Link
           href={`/toilet/${toilet.id}`}
-          className="flex items-center justify-between gap-2 hover:text-blue-700"
+          className="flex items-center justify-between gap-2 hover:underline"
         >
           {inner}
         </Link>
       ) : (
         // non-indexable: <a>/<Link> を一切描画しない。ユーザーには表示するが bot は辿れない。
         // text-zinc-500 でリンク色(blue)を外して非インタラクティブと示唆する。
-        <div className="flex items-center justify-between gap-2 text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between gap-2 text-[var(--muted)]">
           {inner}
         </div>
       )}

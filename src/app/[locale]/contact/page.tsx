@@ -37,18 +37,18 @@ export default async function ContactPage({
   const isJa = locale === routing.defaultLocale;
 
   return (
-    <article className="mx-auto max-w-2xl space-y-5 px-4 py-8 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+    <article className="site-article space-y-5">
       {/* WHY: テキストリンク(16px)→ 明確な filled ボタン(44px)に変更。Google 流入をアプリに送客する導線強化 + WCAG 2.5.5 タップ領域確保 */}
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="site-text-link"
       >
         {tn("backToMap")}
       </Link>
-      <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{t("title")}</h1>
+      <h1>{t("title")}</h1>
 
       {!isJa && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="site-note">
           {tl("translationNote")}
         </p>
       )}

@@ -3,11 +3,9 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
-  AlertTriangle,
   Clock,
   ExternalLink,
   Heart,
-  Info,
   MessageSquarePlus,
   Share2,
   X,
@@ -118,12 +116,12 @@ export function PinSheet() {
           シートを画面高の 85% に制限し、超過分はシート内スクロールにすることで、
           詳細量に依らず「ピンタップ → 詳細 → 行動」の 3 タップ動線を常に維持する。
       */}
-      <div className="absolute inset-x-0 bottom-0 z-1000 mx-auto max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-4 pb-6 shadow-2xl ring-1 ring-black/10 dark:bg-zinc-900 dark:ring-white/10">
+      <div className="absolute inset-x-0 bottom-0 z-1000 mx-auto max-h-[85vh] w-full max-w-md overflow-y-auto border-t border-[var(--rule)] bg-[var(--paper)] p-4 pb-6">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold text-zinc-900 dark:text-zinc-50">{name}</h2>
+            <h2 className="truncate text-base font-bold text-[var(--ink)]">{name}</h2>
             {distInfo && (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">{distInfo}</p>
+              <p className="text-xs text-[var(--muted)]">{distInfo}</p>
             )}
           </div>
           {/*
@@ -140,19 +138,19 @@ export function PinSheet() {
               onClick={() => toggleFavorite(toilet.id)}
               aria-pressed={fav}
               aria-label={fav ? t("favoriteRemove") : t("favoriteAdd")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="site-icon-btn"
             >
-              <Heart className={fav ? "h-5 w-5 fill-rose-500 text-rose-500" : "h-5 w-5 text-zinc-400"} />
+              <Heart className={fav ? "h-5 w-5 fill-rose-500 text-rose-500" : "h-5 w-5 text-[var(--muted)]"} />
             </button>
             <button
               type="button"
               onClick={onShare}
               aria-label={t("share")}
-              className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="site-icon-btn relative text-[var(--muted)]"
             >
               <Share2 className="h-5 w-5" />
               {shared && (
-                <span className="absolute -bottom-6 right-0 whitespace-nowrap rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] text-white shadow">
+                <span className="absolute -bottom-6 right-0 whitespace-nowrap bg-[var(--ink)] px-1.5 py-0.5 text-[10px] text-[var(--paper)]">
                   {t("copied")}
                 </span>
               )}
@@ -161,7 +159,7 @@ export function PinSheet() {
               type="button"
               onClick={() => select(null)}
               aria-label={t("close")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="site-icon-btn"
             >
               <X className="h-5 w-5" />
             </button>
@@ -171,33 +169,33 @@ export function PinSheet() {
         <div className="mb-3 flex flex-wrap gap-2">
           {accessBadgeColor && accessLabel ? (
             <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-white"
+              className="access-badge access-badge-md"
               style={{ backgroundColor: accessBadgeColor }}
             >
               {accessLabel}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <span className="access-badge access-badge-md bg-[var(--tint)] text-[var(--ink)]">
               {t("noRating")}
             </span>
           )}
           {isInferred && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+            <span className="facility-label text-[var(--muted)]">
               {t("unconfirmed")}
             </span>
           )}
           {toilet.has_washlet && (
-            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+            <span className="facility-label">
               {t("washlet")}
             </span>
           )}
           {toilet.has_diaper_table && (
-            <span className="rounded-full bg-pink-100 px-2.5 py-1 text-xs font-medium text-pink-800 dark:bg-pink-900/40 dark:text-pink-200">
+            <span className="facility-label">
               {t("diaperTable")}
             </span>
           )}
           {toilet.is_universal && (
-            <span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-medium text-violet-800 dark:bg-violet-900/40 dark:text-violet-200">
+            <span className="facility-label">
               {t("universal")}
             </span>
           )}
@@ -208,15 +206,14 @@ export function PinSheet() {
             ため重複しない(営業時間「行」は下で isInferred を除外している)。
           */}
           {is24h(toilet.opening_hours) && (
-            <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-800 dark:bg-sky-900/40 dark:text-sky-200">
+            <span className="facility-label">
               {t("open24h")}
             </span>
           )}
         </div>
 
         {isInferred && (
-          <div className="mb-3 flex items-start gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="mb-3 border-l-2 border-[var(--rule)] pl-2.5 text-xs text-[var(--ink)]">
             <p>
               {toilet.opening_hours
                 ? t("inferredNoteWithHours", { hours: toilet.opening_hours })
@@ -227,10 +224,10 @@ export function PinSheet() {
 
         <div className="mb-4 flex items-center gap-2 text-sm">
           <Stars value={toilet.avg_rating ?? 0} reviewCount={toilet.review_count} />
-          <span className="text-zinc-700 dark:text-zinc-300">
+          <span className="text-[var(--ink)]">
             {toilet.avg_rating ? toilet.avg_rating.toFixed(1) : "—"}
           </span>
-          <span className="text-zinc-500 dark:text-zinc-400">
+          <span className="text-[var(--muted)]">
             ({t("reviewCount", { count: toilet.review_count })}
             {unconfirmed && toilet.review_count > 0 ? ` · ${t("ratingNote")}` : ""})
           </span>
@@ -248,7 +245,7 @@ export function PinSheet() {
             'Mo-Fr 09:00-17:00; Sa 10:00-15:00')になり得るため、シート幅を超えないよう折り返す。
         */}
         {!isInferred && toilet.opening_hours && !is24h(toilet.opening_hours) && (
-          <div className="mb-4 flex items-start gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="mb-4 flex items-start gap-1.5 text-xs text-[var(--muted)]">
             <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span className="break-words [overflow-wrap:anywhere]">
               {t("openingHoursLabel")}: {toilet.opening_hours}
@@ -261,7 +258,7 @@ export function PinSheet() {
             href={mapsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow hover:bg-blue-700 active:scale-95"
+            className="site-btn h-12"
           >
             <ExternalLink className="h-4 w-4" />
             {t("goHere")}
@@ -269,7 +266,7 @@ export function PinSheet() {
           <button
             type="button"
             onClick={() => setReviewMode("normal")}
-            className="flex h-12 items-center justify-center gap-2 rounded-lg bg-emerald-600 text-sm font-semibold text-white shadow hover:bg-emerald-700 active:scale-95"
+            className="site-btn-secondary h-12"
           >
             <MessageSquarePlus className="h-4 w-4" />
             {t("review")}
@@ -279,7 +276,7 @@ export function PinSheet() {
         <button
           type="button"
           onClick={() => setReviewMode("report")}
-          className="mt-2 w-full text-xs text-zinc-500 underline-offset-2 hover:text-red-600 hover:underline"
+          className="mt-2 w-full text-xs text-[var(--muted)] underline-offset-2 hover:text-[var(--ink)] hover:underline"
         >
           {t("report")}
         </button>
@@ -293,13 +290,12 @@ export function PinSheet() {
         <details
           open={guideOpen}
           onToggle={(e) => setGuideOpen((e.currentTarget as HTMLDetailsElement).open)}
-          className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-800"
+          className="mt-3 border-t border-[var(--rule)] pt-3"
         >
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded text-xs font-medium text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-zinc-300">
-            <Info className="h-3.5 w-3.5 shrink-0" />
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
             {to("etiquetteTitle")}
           </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-zinc-600 dark:text-zinc-400">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[var(--muted)]">
             <li>{to("etiquetteSit")}</li>
             <li>{to("etiquettePaper")}</li>
             <li>{to("etiquetteFlush")}</li>

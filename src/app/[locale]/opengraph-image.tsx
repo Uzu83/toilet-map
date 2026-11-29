@@ -52,25 +52,22 @@ export default async function Image({
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
+          alignItems: "flex-start",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%)",
-          color: "white",
+          background: "#ffffff",
+          color: "#1a1a1a",
           fontFamily: "system-ui, sans-serif",
+          padding: "80px",
         }}
       >
-        <div style={{ fontSize: 220, lineHeight: 1, marginBottom: 24 }}>🚽</div>
-        <div style={{ fontSize: 110, fontWeight: 800, letterSpacing: -2, display: "flex", gap: 16 }}>
-          <span style={{ color: "#FFFFFF" }}>Loo</span>
-          <span style={{ color: "#10B981" }}>map</span>
+        <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: 0, lineHeight: 1.1 }}>
+          Loo map
         </div>
         <div
           style={{
             marginTop: 24,
-            fontSize: 36,
-            opacity: 0.95,
-            display: "flex",
-            gap: 24,
+            fontSize: 32,
+            color: "#595959",
           }}
         >
           {subtitle}
@@ -78,8 +75,16 @@ export default async function Image({
         <div
           style={{
             marginTop: 56,
+            width: "100%",
+            height: 1,
+            background: "#d4d4d4",
+          }}
+        />
+        <div
+          style={{
+            marginTop: 40,
             display: "flex",
-            gap: 16,
+            gap: 36,
           }}
         >
           {badges.map((x) => (
@@ -88,20 +93,16 @@ export default async function Image({
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 10,
-                background: "rgba(255,255,255,0.16)",
-                padding: "12px 22px",
-                borderRadius: 999,
+                gap: 12,
                 fontSize: 28,
+                color: "#1a1a1a",
               }}
             >
               <div
                 style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
+                  width: 22,
+                  height: 22,
                   background: x.c,
-                  border: "3px solid white",
                 }}
               />
               {x.t}

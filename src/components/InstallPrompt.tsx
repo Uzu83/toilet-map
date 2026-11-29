@@ -87,14 +87,14 @@ export function InstallPrompt() {
   // iOS は Safari/Chrome ともに beforeinstallprompt 非対応のため、共有メニューからの手動手順を案内
   if (isIos && !deferred) {
     return (
-      <div className="fixed bottom-20 left-3 right-3 z-1000 mx-auto flex max-w-sm items-start gap-2 rounded-2xl bg-zinc-900/95 px-3 py-2.5 text-xs text-white shadow-xl">
-        <Share className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />
+      <div className="map-chrome fixed bottom-20 left-3 right-3 z-1000 mx-auto flex max-w-sm items-start gap-2 px-3 py-2.5 text-xs">
+        <Share className="mt-0.5 h-4 w-4 shrink-0 text-[var(--muted)]" />
         <p className="flex-1 leading-relaxed">{t("iosHint")}</p>
         <button
           type="button"
           onClick={() => dismiss()}
           aria-label={t("close")}
-          className="-mr-1 -mt-1 rounded-full p-1 hover:bg-white/15"
+          className="site-icon-btn -mr-1 -mt-1"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -115,16 +115,16 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed bottom-20 right-3 z-1000 flex items-center gap-2 rounded-full bg-blue-600 py-2 pl-3 pr-1.5 text-sm font-semibold text-white shadow-xl">
+    <div className="map-chrome fixed bottom-20 right-3 z-1000 flex items-center gap-2 py-1 pl-3 pr-1 text-sm font-semibold">
       <Download className="h-4 w-4" />
-      <button type="button" onClick={install}>
+      <button type="button" onClick={install} className="min-h-11">
         {t("addToHome")}
       </button>
       <button
         type="button"
         onClick={() => dismiss()}
         aria-label={t("close")}
-        className="rounded-full p-1 hover:bg-white/15"
+        className="site-icon-btn"
       >
         <X className="h-3.5 w-3.5" />
       </button>

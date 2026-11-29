@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Heart, MapPin } from "lucide-react";
+import { Heart } from "lucide-react";
 import {
   ACCESS_COLORS,
   effectiveAccess,
@@ -65,16 +65,16 @@ export function ToiletList() {
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-zinc-50 dark:bg-zinc-950">
+    <div className="relative h-full w-full overflow-hidden bg-[var(--paper)]">
       <FilterBar visibleCount={items.length} />
       <div className="absolute inset-x-0 top-14 z-999 px-2">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 rounded-lg bg-white/90 px-3 py-1.5 text-[11px] shadow-sm ring-1 ring-black/5 backdrop-blur dark:bg-zinc-900/90 dark:ring-white/10">
-          <span className="truncate font-medium text-zinc-600 dark:text-zinc-300">{originLabel}</span>
+        <div className="map-chrome mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-1.5 text-[11px]">
+          <span className="truncate font-medium text-[var(--muted)]">{originLabel}</span>
           {searchOrigin && (
             <button
               type="button"
               onClick={() => setDistanceMode(distanceMode === "here" ? "search" : "here")}
-              className="shrink-0 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900"
+              className="site-text-link shrink-0 min-h-11 px-1 text-[11px] font-medium"
             >
               {distanceMode === "here"
                 ? t("measureFromSearch")
@@ -87,30 +87,29 @@ export function ToiletList() {
       </div>
       <div className="h-full overflow-y-auto pb-24 pt-[4.75rem]">
         {items.length === 0 && loading ? (
-          <ul className="mx-auto max-w-2xl divide-y divide-zinc-200/70 px-2 dark:divide-zinc-800">
+          <ul className="mx-auto max-w-2xl divide-y divide-[var(--rule)] px-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <li
                 key={i}
                 className="flex animate-pulse items-center gap-3 px-2 py-3"
               >
-                <div className="h-9 w-9 shrink-0 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-3 w-3 shrink-0 bg-[var(--tint)]" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 w-1/2 rounded bg-zinc-200 dark:bg-zinc-800" />
-                  <div className="h-2 w-1/3 rounded bg-zinc-200 dark:bg-zinc-800" />
+                  <div className="h-3 w-1/2 bg-[var(--tint)]" />
+                  <div className="h-2 w-1/3 bg-[var(--tint)]" />
                 </div>
               </li>
             ))}
           </ul>
         ) : items.length === 0 ? (
-          <div className="mx-auto mt-10 max-w-sm rounded-2xl bg-white p-6 text-center shadow ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10">
-            <MapPin className="mx-auto mb-2 h-6 w-6 text-zinc-400" />
-            <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+          <div className="mx-auto mt-10 max-w-sm border border-[var(--rule)] bg-[var(--paper)] p-6 text-center">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               {t("noResults")}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">{t("noResultsHint")}</p>
+            <p className="site-note mt-1">{t("noResultsHint")}</p>
           </div>
         ) : (
-          <ul className="mx-auto max-w-2xl divide-y divide-zinc-200/70 px-2 dark:divide-zinc-800">
+          <ul className="mx-auto max-w-2xl divide-y divide-[var(--rule)] px-2">
             {items.map(({ toilet, distance, bearing }) => {
               const access = effectiveAccess(toilet);
               const accessColor = access ? ACCESS_COLORS[access] : null;
@@ -123,30 +122,31 @@ export function ToiletList() {
                   <button
                     type="button"
                     onClick={() => onTap(toilet)}
-                    className="flex w-full items-center gap-3 px-2 py-3 text-left hover:bg-white dark:hover:bg-zinc-900"
+                    className="flex w-full items-center gap-3 px-2 py-3 text-left hover:bg-[var(--tint)]"
                   >
                     <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow"
-                      style={{
-                        backgroundColor: accessColor ?? "#9CA3AF",
-                        opacity: inferred ? 0.6 : 1,
-                        border: inferred ? "2px dashed #fff" : undefined,
-                      }}
-                    >
-                      <MapPin className="h-4 w-4" />
-                    </span>
+                      className="h-3 w-3 shrink-0"
+                      style={
+                        inferred
+                          ? {
+                              backgroundColor: "transparent",
+                              border: `1px dashed ${accessColor ?? "#3B82F6"}`,
+                            }
+                          : { backgroundColor: accessColor ?? "#9CA3AF" }
+                      }
+                    />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                      <p className="truncate text-sm font-semibold text-[var(--ink)]">
                         {toiletDisplayName(toilet, tp("unnamed"))}
                       </p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-[var(--muted)]">
                         {formatDistance(distance)} {dir}{tp("directionSuffix")}
                         {accessLabel && <> ・ {accessLabel}</>}
                         {inferred && <> ・ {t("unconfirmedShort")}</>}
                       </p>
                       <div className="mt-0.5 flex items-center gap-1">
                         <Stars value={toilet.avg_rating ?? 0} reviewCount={toilet.review_count} size="sm" />
-                        <span className="text-[10px] text-zinc-500 tabular-nums">
+                        <span className="text-[10px] text-[var(--muted)] tabular-nums">
                           {toilet.avg_rating ? toilet.avg_rating.toFixed(1) : "—"}
                           ({toilet.review_count})
                           {isUnconfirmed(toilet) && toilet.review_count > 0 && ` ${t("referenceValue")}`}
@@ -168,7 +168,7 @@ export function ToiletList() {
                           toggleFavorite(toilet.id);
                         }
                       }}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                      className="site-icon-btn shrink-0"
                     >
                       <Heart
                         className={

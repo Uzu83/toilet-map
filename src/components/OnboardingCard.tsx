@@ -2,7 +2,6 @@
 
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertTriangle, ArrowDownToLine, Ban, Droplets, Heart, MapPin, MessageSquarePlus, Sofa, X } from "lucide-react";
 
 const STORAGE_KEY = "toilet-map.onboarding.dismissed";
 
@@ -56,27 +55,26 @@ export function OnboardingCard() {
   const showEtiquette = locale !== "ja";
 
   return (
-    <div className="fixed inset-0 z-2000 flex items-end justify-center bg-black/50 p-2 sm:items-center sm:p-4">
-      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-zinc-900">
+    <div className="site-overlay">
+      <div className="site-dialog" role="dialog" aria-labelledby="onboarding-title">
         <div className="mb-3 flex items-start justify-between">
-          <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">{t("welcome")}</h2>
+          <h2 id="onboarding-title" className="text-lg font-bold text-[var(--ink)]">
+            {t("welcome")}
+          </h2>
           <button
             type="button"
             onClick={dismiss}
             aria-label="close"
-            className="rounded-full p-1 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="site-icon-btn"
           >
-            <X className="h-4 w-4" />
+            ×
           </button>
         </div>
 
-        <p className="mb-4 text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">{t("intro")}</p>
+        <p className="mb-4 text-sm leading-relaxed text-[var(--ink)]">{t("intro")}</p>
 
-        <ul className="mb-5 space-y-2.5 text-sm">
-          <li className="flex items-start gap-2.5">
-            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
-              {t("colorBadge")}
-            </span>
+        <ul className="mb-5 list-disc space-y-2 pl-5 text-sm text-[var(--ink)]">
+          <li>
             {/*
               WHY (t.rich() + b ハンドラ):
                 colorLine は "<b>青</b>=声かけ不要 / …" のタグ付き ICU メッセージ。
@@ -84,60 +82,28 @@ export function OnboardingCard() {
                 t.rich() にタグハンドラを渡すことで next-intl が安全に React ノードへ変換する。
                 法務ページの t.rich("..."、{ link: … }) と同じパターン。
             */}
-            <span className="text-zinc-700 dark:text-zinc-200">
-              {t.rich("colorLine", { b: (chunks) => <b>{chunks}</b> })}
-            </span>
+            {t.rich("colorLine", { b: (chunks) => <b>{chunks}</b> })}
           </li>
-          <li className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
-            <span className="text-zinc-700 dark:text-zinc-200">{t("pinTap")}</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <MessageSquarePlus className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
-            <span className="text-zinc-700 dark:text-zinc-200">{t("review")}</span>
-          </li>
-          <li className="flex items-start gap-2.5">
-            <Heart className="mt-0.5 h-5 w-5 shrink-0 text-rose-500" />
-            <span className="text-zinc-700 dark:text-zinc-200">{t("favorite")}</span>
-          </li>
+          <li>{t("pinTap")}</li>
+          <li>{t("review")}</li>
+          <li>{t("favorite")}</li>
         </ul>
 
         {showEtiquette && (
-          <div className="mb-4 rounded-lg border border-amber-300/60 bg-amber-50 p-3 dark:border-amber-800/60 dark:bg-amber-950/40">
-            <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
-              <AlertTriangle className="h-4 w-4" />
-              {t("etiquetteTitle")}
-            </p>
-            <ul className="space-y-1.5 text-xs text-amber-900 dark:text-amber-200">
-              <li className="flex items-start gap-2">
-                <Sofa className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {t("etiquetteSit")}
-              </li>
-              <li className="flex items-start gap-2">
-                <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {t("etiquettePaper")}
-              </li>
-              <li className="flex items-start gap-2">
-                <ArrowDownToLine className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {t("etiquetteFlush")}
-              </li>
-              <li className="flex items-start gap-2">
-                <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {t("etiquetteNoStand")}
-              </li>
+          <div className="mb-4 border-t border-[var(--rule)] pt-3">
+            <p className="mb-2 text-sm font-semibold text-[var(--ink)]">{t("etiquetteTitle")}</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-xs text-[var(--ink)]">
+              <li>{t("etiquetteSit")}</li>
+              <li>{t("etiquettePaper")}</li>
+              <li>{t("etiquetteFlush")}</li>
+              <li>{t("etiquetteNoStand")}</li>
             </ul>
           </div>
         )}
 
-        <div className="mb-3 rounded-lg bg-blue-50 p-2.5 text-xs text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-          {t("disclaimer")}
-        </div>
+        <p className="site-note mb-4">{t("disclaimer")}</p>
 
-        <button
-          type="button"
-          onClick={dismiss}
-          className="h-12 w-full rounded-lg bg-blue-600 text-base font-semibold text-white shadow hover:bg-blue-700"
-        >
+        <button type="button" onClick={dismiss} className="site-btn h-12 w-full text-base">
           {t("start")}
         </button>
       </div>

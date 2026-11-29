@@ -9,22 +9,22 @@ export type Crumb = { label: string; href?: string };
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const t = useTranslations("a11y");
   return (
-    <nav aria-label={t("breadcrumb")} className="text-xs text-zinc-500 dark:text-zinc-400">
+    <nav aria-label={t("breadcrumb")} className="text-xs text-[var(--muted)]">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
             <li key={i} className="flex items-center gap-1">
               {item.href && !isLast ? (
-                <Link href={item.href} className="hover:text-blue-600 hover:underline">
+                <Link href={item.href} className="site-inline-link">
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={isLast ? "page" : undefined} className={isLast ? "text-zinc-700 dark:text-zinc-300" : undefined}>
+                <span aria-current={isLast ? "page" : undefined} className={isLast ? "text-[var(--ink)]" : undefined}>
                   {item.label}
                 </span>
               )}
-              {!isLast && <span aria-hidden className="text-zinc-300 dark:text-zinc-600">/</span>}
+              {!isLast && <span aria-hidden className="text-[var(--rule)]">/</span>}
             </li>
           );
         })}

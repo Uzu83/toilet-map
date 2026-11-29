@@ -17,7 +17,7 @@
     "backToMap": "← マップに戻る"
   },
   "onboarding": {
-    "welcome": "🚽 Loo map へようこそ",
+    "welcome": "Loo map へようこそ",
     "intro": "近くの公衆トイレを 3 タップ以内で見つけよう。",
     "colorBadge": "色",
     "colorLine": "<b>青</b>=声かけ不要 / <b>黄</b>=一声かけて / <b>赤</b>=要許可",

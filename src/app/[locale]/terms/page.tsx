@@ -36,25 +36,25 @@ export default async function TermsPage({
   const tl = await getTranslations("legalNotice");
   const isJa = locale === routing.defaultLocale;
   return (
-    <article className="mx-auto max-w-2xl space-y-4 px-4 py-8 text-sm leading-7 text-zinc-700 dark:text-zinc-300">
+    <article className="site-article space-y-4">
       {/* WHY: テキストリンク(16px)→ 明確な filled ボタン(44px)に変更。Google 流入をアプリに送客する導線強化 + WCAG 2.5.5 タップ領域確保 */}
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+        className="site-text-link"
       >
         {tn("backToMap")}
       </Link>
-      <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">{t("title")}</h1>
+      <h1>{t("title")}</h1>
       {!isJa && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="site-note">
           {tl("translationNote")}
         </p>
       )}
 
-      <h2 className="pt-4 text-lg font-semibold">{t("purposeTitle")}</h2>
+      <h2>{t("purposeTitle")}</h2>
       <p>{t("purpose", { team: SITE_TEAM })}</p>
 
-      <h2 className="pt-4 text-lg font-semibold">{t("prohibitedTitle")}</h2>
+      <h2>{t("prohibitedTitle")}</h2>
       <ul className="list-disc pl-5">
         <li>{t("prohibited1")}</li>
         <li>{t("prohibited2")}</li>
@@ -62,15 +62,15 @@ export default async function TermsPage({
         <li>{t("prohibited4")}</li>
       </ul>
 
-      <h2 className="pt-4 text-lg font-semibold">{t("postsTitle")}</h2>
+      <h2>{t("postsTitle")}</h2>
       <p>{t("posts")}</p>
 
-      <h2 className="pt-4 text-lg font-semibold">{t("dataSourceTitle")}</h2>
+      <h2>{t("dataSourceTitle")}</h2>
       <p>
         {t.rich("dataSource", {
           osmlink: (chunks) => (
             <a
-              className="text-blue-600 underline"
+              className="site-inline-link"
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
               rel="noreferrer"
@@ -81,21 +81,21 @@ export default async function TermsPage({
         })}
       </p>
 
-      <h2 className="pt-4 text-lg font-semibold">{t("disclaimerTitle")}</h2>
+      <h2>{t("disclaimerTitle")}</h2>
       <p>{t("disclaimer")}</p>
 
-      <h2 className="pt-4 text-lg font-semibold">{t("contactTitle")}</h2>
+      <h2>{t("contactTitle")}</h2>
       <p>
         {t.rich("contactBody", {
           link: (chunks) => (
-            <Link href="/contact" className="text-blue-600 underline">
+            <Link href="/contact" className="site-inline-link">
               {chunks}
             </Link>
           ),
         })}
       </p>
 
-      <p className="pt-6 text-xs text-zinc-500">{t("lastUpdated")}</p>
+      <p className="site-note pt-6">{t("lastUpdated")}</p>
     </article>
   );
 }
