@@ -23,7 +23,7 @@ export function AccessChip({
   }
   return (
     <span
-      className={`access-badge ${pad}`}
+      className={`access-badge access-badge-color ${pad}`}
       style={{ backgroundColor: ACCESS_BADGE_COLORS[level] }}
     >
       {label}

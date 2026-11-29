@@ -169,7 +169,7 @@ export function PinSheet() {
         <div className="mb-3 flex flex-wrap gap-2">
           {accessBadgeColor && accessLabel ? (
             <span
-              className="access-badge access-badge-md"
+              className="access-badge access-badge-md access-badge-color"
               style={{ backgroundColor: accessBadgeColor }}
             >
               {accessLabel}

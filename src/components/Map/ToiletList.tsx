@@ -85,7 +85,7 @@ export function ToiletList() {
           )}
         </div>
       </div>
-      <div className="h-full overflow-y-auto pb-24 pt-[4.75rem]">
+      <div className={`h-full overflow-y-auto pb-24 ${searchOrigin ? "pt-32" : "pt-[4.75rem]"}`}>
         {items.length === 0 && loading ? (
           <ul className="mx-auto max-w-2xl divide-y divide-[var(--rule)] px-2">
             {Array.from({ length: 6 }).map((_, i) => (

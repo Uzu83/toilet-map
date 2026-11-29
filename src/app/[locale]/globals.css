@@ -334,6 +334,10 @@ body {
   display: inline-flex;
   align-items: center;
   font-weight: 500;
+}
+
+/* 色付き（白文字 on 濃色）だけ白にする。評価なしの tint 地では ink を使う */
+.access-badge-color {
   color: #fff;
 }
 
