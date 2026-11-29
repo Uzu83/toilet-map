@@ -17,7 +17,7 @@
     "backToMap": "← 返回地图"
   },
   "onboarding": {
-    "welcome": "🚽 欢迎使用 Loo map",
+    "welcome": "欢迎使用 Loo map",
     "intro": "3 次点击以内找到附近的公共厕所。",
     "colorBadge": "颜色",
     "colorLine": "<b>蓝色</b> = 可直接使用 / <b>黄色</b> = 需先打声招呼 / <b>红色</b> = 需获得许可",

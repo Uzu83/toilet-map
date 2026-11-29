@@ -17,7 +17,7 @@
     "backToMap": "← Back to map"
   },
   "onboarding": {
-    "welcome": "🚽 Welcome to Loo map",
+    "welcome": "Welcome to Loo map",
     "intro": "Find a nearby public toilet in 3 taps or fewer.",
     "colorBadge": "color",
     "colorLine": "<b>Blue</b> = free to use / <b>Yellow</b> = ask staff first / <b>Red</b> = permission needed",

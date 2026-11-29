@@ -80,7 +80,7 @@ export function LocateControl() {
       onClick={locate}
       aria-label={t("locate")}
       title={denied ? t("locateDenied") : t("locate")}
-      className="absolute right-3 bottom-32 z-1000 flex h-12 w-12 items-center justify-center rounded-full bg-white text-blue-600 shadow-lg ring-1 ring-black/10 hover:bg-blue-50 active:scale-95"
+      className="map-locate"
     >
       {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
     </button>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Star, X } from "lucide-react";
+import { Star, X } from "lucide-react";
 import { ACCESS_COLORS, ACCESS_KEYS, type AccessLevel } from "@/types/toilet";
 import { trackEvent } from "@/lib/analytics";
 
@@ -79,37 +79,36 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-2000 flex items-end justify-center bg-black/50 p-2 sm:items-center sm:p-4">
-      <div className="max-h-[min(90vh,40rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl dark:bg-zinc-900">
+    <div className="site-overlay">
+      <div className="site-dialog max-h-[min(90vh,40rem)]">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+            <h3 className="text-base font-bold text-[var(--ink)]">
               {isReport ? t("titleReport") : t("titleNormal")}
             </h3>
-            <p className="text-xs text-zinc-500">{displayName}</p>
+            <p className="site-note">{displayName}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="site-icon-btn"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {done ? (
-          <p className="rounded-lg bg-emerald-50 p-4 text-center text-sm text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+          <p className="border border-[var(--rule)] p-4 text-center text-sm text-[var(--ink)]">
             {t("thanks")}
           </p>
         ) : isReport ? (
           <>
-            <div className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="mb-4 border-l-2 border-[var(--rule)] pl-3 text-sm text-[var(--ink)]">
               <p>{t("reportWarning")}</p>
             </div>
             <fieldset className="mb-4">
-              <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                 {t("reportStatus")}
               </legend>
               <textarea
@@ -117,26 +116,26 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
                 onChange={(e) => setComment(e.target.value.slice(0, 500))}
                 rows={3}
                 placeholder={t("reportPlaceholder")}
-                className="w-full resize-none rounded-lg border border-zinc-200 p-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                className="site-field min-h-24 resize-none"
               />
             </fieldset>
 
-            {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+            {error && <p className="mb-3 text-sm font-semibold text-[var(--ink)]">{error}</p>}
 
             <button
               type="button"
               onClick={submit}
               disabled={submitting}
-              className="h-12 w-full rounded-lg bg-red-600 text-base font-semibold text-white shadow hover:bg-red-700 disabled:opacity-50"
+              className="site-btn h-12 w-full text-base"
             >
               {submitting ? t("submitting") : t("reportSubmit")}
             </button>
-            <p className="mt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">{t("rateLimit")}</p>
+            <p className="site-note mt-2 text-center">{t("rateLimit")}</p>
           </>
         ) : (
           <>
             <fieldset className="mb-4">
-              <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                 {t("cleanliness")}
               </legend>
               <div className="flex gap-1">
@@ -146,13 +145,13 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
                     type="button"
                     onClick={() => setRating(n)}
                     aria-label={t("starN", { n })}
-                    className="rounded-lg p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    className="site-icon-btn"
                   >
                     <Star
                       className={
                         n <= rating
                           ? "h-8 w-8 fill-amber-400 text-amber-400"
-                          : "h-8 w-8 text-zinc-300 dark:text-zinc-600"
+                          : "h-8 w-8 text-[var(--rule)]"
                       }
                     />
                   </button>
@@ -161,7 +160,7 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
             </fieldset>
 
             <fieldset className="mb-4">
-              <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                 {t("accessPermission")}
               </legend>
               <div className="grid grid-cols-3 gap-2">
@@ -173,14 +172,14 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
                       key={k}
                       type="button"
                       onClick={() => setAccessLevel(k)}
-                      className="flex flex-col items-center gap-1 rounded-lg border-2 p-3 text-xs font-medium transition"
+                      className="flex min-h-11 flex-col items-center gap-1 border p-3 text-xs font-medium"
                       style={{
-                        borderColor: active ? color : "transparent",
-                        backgroundColor: active ? `${color}10` : "var(--color-muted, #f4f4f5)",
-                        color: active ? color : "#52525b",
+                        borderColor: active ? "var(--ink)" : "var(--rule)",
+                        backgroundColor: active ? "var(--tint)" : "var(--paper)",
+                        color: "var(--ink)",
                       }}
                     >
-                      <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color }} />
+                      <span className="h-3 w-3" style={{ backgroundColor: color }} />
                       {ta(`${k}.label`)}
                     </button>
                   );
@@ -189,10 +188,10 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
             </fieldset>
 
             <fieldset className="mb-4">
-              <legend className="mb-1 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <legend className="mb-1 text-sm font-semibold text-[var(--ink)]">
                 {t("facilityLegend")}
               </legend>
-              <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">{t("facilityHint")}</p>
+              <p className="site-note mb-3">{t("facilityHint")}</p>
               <div className="space-y-2">
                 <TriChoice
                   label={t("paperQ")}
@@ -227,20 +226,20 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
                   unknown={t("unknown")}
                 />
               </div>
-              <label className="mt-3 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+              <label className="mt-3 block text-xs font-medium text-[var(--ink)]">
                 {t("hoursQ")}
                 <input
                   value={openingHours}
                   onChange={(e) => setOpeningHours(e.target.value.slice(0, 200))}
                   maxLength={200}
                   placeholder={t("hoursPlaceholder")}
-                  className="mt-1 w-full rounded-lg border border-zinc-200 px-2 py-2 text-sm font-normal dark:border-zinc-700 dark:bg-zinc-800"
+                  className="site-field mt-1 font-normal"
                 />
               </label>
             </fieldset>
 
             <fieldset className="mb-4">
-              <legend className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <legend className="mb-2 text-sm font-semibold text-[var(--ink)]">
                 {t("comment")}
               </legend>
               <textarea
@@ -248,21 +247,21 @@ export function ReviewForm({ toiletId, toiletName, mode, onClose }: Props) {
                 onChange={(e) => setComment(e.target.value.slice(0, 500))}
                 rows={3}
                 placeholder={t("commentPlaceholder")}
-                className="w-full resize-none rounded-lg border border-zinc-200 p-2 text-sm dark:border-zinc-700 dark:bg-zinc-800"
+                className="site-field min-h-24 resize-none"
               />
             </fieldset>
 
-            {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+            {error && <p className="mb-3 text-sm font-semibold text-[var(--ink)]">{error}</p>}
 
             <button
               type="button"
               onClick={submit}
               disabled={submitting}
-              className="h-12 w-full rounded-lg bg-blue-600 text-base font-semibold text-white shadow hover:bg-blue-700 disabled:opacity-50"
+              className="site-btn h-12 w-full text-base"
             >
               {submitting ? t("submitting") : t("submit")}
             </button>
-            <p className="mt-2 text-center text-xs text-zinc-500 dark:text-zinc-400">{t("rateLimit")}</p>
+            <p className="site-note mt-2 text-center">{t("rateLimit")}</p>
           </>
         )}
       </div>
@@ -287,7 +286,7 @@ function TriChoice({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-24 shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
+      <span className="w-24 shrink-0 text-xs font-medium text-[var(--ink)]">{label}</span>
       <div className="flex flex-1 gap-1">
         {[
           { v: true as boolean | null, text: yes },
@@ -299,10 +298,10 @@ function TriChoice({
             type="button"
             aria-label={`${label}: ${o.text}`}
             onClick={() => onChange(o.v)}
-            className={`min-h-10 flex-1 rounded-lg border px-1 py-1.5 text-xs transition ${
+            className={`min-h-11 flex-1 border px-1 py-1.5 text-xs ${
               value === o.v
-                ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200"
-                : "border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                ? "border-[var(--ink)] bg-[var(--tint)] font-semibold text-[var(--ink)]"
+                : "border-[var(--rule)] text-[var(--muted)]"
             }`}
           >
             {o.text}

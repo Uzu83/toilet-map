@@ -48,7 +48,7 @@ export function FeedbackForm() {
     return (
       <p
         role="status"
-        className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200"
+        className="border border-[var(--rule)] px-3 py-3 text-sm text-[var(--ink)]"
       >
         {t("success")}
       </p>
@@ -63,15 +63,15 @@ export function FeedbackForm() {
         void onSubmit();
       }}
     >
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("privacyNote")}</p>
+      <p className="site-note">{t("privacyNote")}</p>
 
-      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+      <label className="block text-xs font-medium text-[var(--ink)]">
         {t("kindLabel")}
         <select
           value={kind}
           disabled={disabled}
           onChange={(e) => setKind(e.target.value as ToiletFeedbackKind)}
-          className="mt-1 min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+          className="site-field mt-1"
         >
           {FEEDBACK_KINDS.map((k) => (
             <option key={k} value={k}>
@@ -81,7 +81,7 @@ export function FeedbackForm() {
         </select>
       </label>
 
-      <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+      <label className="block text-xs font-medium text-[var(--ink)]">
         {t("messageLabel")}
         <textarea
           value={message}
@@ -91,19 +91,19 @@ export function FeedbackForm() {
           required
           maxLength={2000}
           placeholder={t("messagePlaceholder")}
-          className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+          className="site-field mt-1"
         />
       </label>
 
       {error && (
         <div className="flex flex-col gap-2" role="status">
-          <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+          <p className="text-xs font-semibold text-[var(--ink)]">{error}</p>
           {fallbackUrl && (
             <a
               href={fallbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+              className="site-btn-secondary h-12 w-full"
             >
               <ExternalLink className="h-4 w-4" />
               {t("openForm")}
@@ -115,18 +115,18 @@ export function FeedbackForm() {
       <button
         type="submit"
         disabled={disabled || !message.trim()}
-        className="flex h-12 w-full items-center justify-center rounded-lg bg-blue-600 text-base font-semibold text-white shadow hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50"
+        className="site-btn h-12 w-full text-base"
       >
         {busy ? t("sending") : t("submit")}
       </button>
 
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="site-note">
         {t("formFallbackNote")}{" "}
         <a
           href={CONTACT_FORM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-zinc-800 dark:hover:text-zinc-200"
+          className="site-inline-link"
         >
           {t("openForm")}
         </a>

@@ -17,7 +17,7 @@
     "backToMap": "← 지도로 돌아가기"
   },
   "onboarding": {
-    "welcome": "🚽 Loo map에 오신 것을 환영합니다",
+    "welcome": "Loo map에 오신 것을 환영합니다",
     "intro": "가까운 공중화장실을 3탭 이내에 찾아보세요.",
     "colorBadge": "색상",
     "colorLine": "<b>파랑</b> = 그냥 이용 가능 / <b>노랑</b> = 직원에게 한마디 / <b>빨강</b> = 허가 필요",

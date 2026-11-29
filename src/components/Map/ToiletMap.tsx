@@ -280,8 +280,8 @@ export default function ToiletMap() {
           role="status"
           className="absolute inset-x-0 top-2 z-1100 mx-auto w-full max-w-md px-2"
         >
-          <div className="rounded-xl bg-white/95 p-3 text-sm shadow-lg ring-1 ring-black/10 dark:bg-zinc-900/95 dark:ring-white/10">
-            <p className="text-zinc-800 dark:text-zinc-100">
+          <div className="map-chrome p-3 text-sm">
+            <p className="text-[var(--ink)]">
               {noticeMessage(notice.kind, tm)}
             </p>
             <div className="mt-2 flex justify-end gap-2">
@@ -289,7 +289,7 @@ export default function ToiletMap() {
                 <button
                   type="button"
                   onClick={dismissNotice}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700"
+                  className="site-btn"
                 >
                   {tm("deepLinkMissingAction")}
                 </button>
@@ -297,7 +297,7 @@ export default function ToiletMap() {
               <button
                 type="button"
                 onClick={dismissNotice}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                className="site-btn-secondary"
               >
                 {tm("dismissNotice")}
               </button>
@@ -306,7 +306,7 @@ export default function ToiletMap() {
         </div>
       )}
       {error && (
-        <div className="absolute left-4 top-20 z-1000 rounded-lg bg-red-500/90 px-3 py-2 text-sm text-white shadow">
+        <div className="map-chrome absolute left-4 top-20 z-1000 px-3 py-2 text-sm text-[var(--ink)]">
           {tm("loadError", { message: error })}
         </div>
       )}

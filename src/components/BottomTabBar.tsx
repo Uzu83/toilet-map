@@ -21,7 +21,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label={t("switchView")}
-      className="fixed inset-x-0 bottom-0 z-1000 mx-auto flex max-w-md justify-around border-t border-zinc-200/70 bg-white/95 px-2 py-1 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95"
+      className="site-tabbar"
       style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0) + 4px)" }}
     >
       {TABS.map((tab) => {
@@ -32,14 +32,10 @@ export function BottomTabBar() {
             type="button"
             onClick={() => setView(tab.key)}
             aria-pressed={active}
-            className={
-              active
-                ? "flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-blue-600"
-                : "flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-zinc-500"
-            }
+            className="site-tab"
           >
             {tab.icon}
-            <span className="text-[10px] font-semibold">{t(tab.key)}</span>
+            <span>{t(tab.key)}</span>
           </button>
         );
       })}

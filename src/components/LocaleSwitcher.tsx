@@ -27,23 +27,23 @@ export function LocaleSwitcher() {
         現在言語の <span> も同サイズにして視覚と当たり判定を揃える。
         区切り「·」は aria-hidden の装飾要素で当たり判定不要なので小さいままにする。
     */
-    <nav aria-label={t("language")} className="flex items-center text-xs">
+    <nav aria-label={t("language")} className="site-nav">
       {routing.locales.map((l, i) => (
         <span key={l} className="flex items-center">
           {i > 0 && (
-            <span aria-hidden className="text-zinc-300 dark:text-zinc-700">
+            <span aria-hidden className="text-[var(--rule)]">
               ·
             </span>
           )}
           {l === locale ? (
-            <span aria-current="true" className="inline-flex min-h-11 items-center px-1 font-semibold text-blue-600">
+            <span aria-current="true" className="site-nav-link site-current px-1">
               {LABELS[l] ?? l}
             </span>
           ) : (
             <Link
               href={pathname}
               locale={l}
-              className="inline-flex min-h-11 items-center px-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="site-nav-link px-1"
             >
               {LABELS[l] ?? l}
             </Link>

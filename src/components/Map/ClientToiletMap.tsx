@@ -10,7 +10,7 @@ import { ErrorBoundary } from "../ErrorBoundary";
 function MapLoading() {
   const t = useTranslations("map");
   return (
-    <div className="grid h-full w-full place-items-center bg-zinc-50 text-sm text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+    <div className="grid h-full w-full place-items-center bg-[var(--paper)] text-sm text-[var(--muted)]">
       {t("loading")}
     </div>
   );

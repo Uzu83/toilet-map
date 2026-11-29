@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
@@ -10,9 +9,6 @@ import { siteUrl } from "@/lib/siteUrl";
 import { StructuredData } from "@/components/StructuredData";
 import { baseOpenGraph } from "@/lib/urls";
 import "./globals.css";
-
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -61,7 +57,10 @@ export async function generateMetadata({
 }
 
 export const viewport: Viewport = {
-  themeColor: "#3B82F6",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+  ],
   width: "device-width",
   initialScale: 1,
   // WHY (maximumScale を指定しない = ユーザーのピンチズームを許可):
@@ -83,11 +82,8 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full overscroll-none bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <html lang={locale} className="h-full antialiased">
+      <body className="min-h-full overscroll-none">
         <NextIntlClientProvider>
           {children}
           <StructuredData />
