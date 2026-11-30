@@ -4,15 +4,19 @@
 // 予算は 45 秒で打ち切り、プラットフォームに殺される前にカーソルを保存する。
 // 締め切りは Overpass の前だけでなく DB の lookup/apply のバッチごとにも見る。
 // Overpass 公開インスタンスへの礼儀として、1 実行あたりのクエリ数も頭打ちにする。
-// 1 クエリのクライアント中断は 12 秒、サーバー側 [timeout:] はそれより短い 10 秒。
+// 1 クエリのクライアント中断は 15 秒、サーバー側 [timeout:] は 8 秒。
+// サーバーは [timeout:] を超えると約 1〜2 秒後に HTTP 200 + remark で時間切れを返す（#68 の実測で
+// [timeout:8] は約 10 秒）。クライアント中断をそれより十分長くしないと、この返事を受け取る前に
+// 切ってしまい、「クエリが大きすぎる」のか「ミラーが応答しない」のかを区別できない。
+// 実測では県の 4 分割タイル（北海道・東京の本土側）が 2〜11 秒、鳥取の県全体が約 3 秒で返った。
 // 失敗したクエリは同一実行内で指数バックオフし、それでもダメならカーソルを進めずに
 // 次回（翌週）の実行が同じ地点から再開する。
 
 export const OSM_SYNC_MAX_DURATION_SEC = 60;
 export const OSM_SYNC_BUDGET_MS = 45_000;
 export const OSM_SYNC_MAX_QUERIES = 4;
-export const OSM_SYNC_ATTEMPT_TIMEOUT_MS = 12_000;
-export const OSM_SYNC_OVERPASS_TIMEOUT_SEC = 10;
+export const OSM_SYNC_ATTEMPT_TIMEOUT_MS = 15_000;
+export const OSM_SYNC_OVERPASS_TIMEOUT_SEC = 8;
 export const OSM_SYNC_MAX_ATTEMPTS = 3;
 export const OSM_SYNC_GAP_MS = 1_500;
 export const OSM_SYNC_MAX_TILE_DEPTH = 2;

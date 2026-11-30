@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchToiletsInPrefecture, rotatedEndpoints } from "@/lib/osm";
+import { fetchToiletsInPrefecture, OVERPASS_USER_AGENT, rotatedEndpoints } from "@/lib/osm";
 
 const ENDPOINTS = [
+  "https://ovp.dresel.systems/api-as/interpreter",
   "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
 ];
 
@@ -90,5 +90,20 @@ describe("fetchToiletsInPrefecture のミラー選択", () => {
     const nodes = await attempt(1);
     expect(nodes).toHaveLength(1);
     expect(urls).toEqual([ENDPOINTS[0], ENDPOINTS[1]]);
+  });
+
+  it("どのミラーにも、アプリを識別できる User-Agent を付ける（#68）", async () => {
+    const agents: (string | null)[] = [];
+    const urls = stubFetch(async (url, init) => {
+      agents.push(new Headers(init.headers).get("user-agent"));
+      // 先頭 2 つは UA なしと同じ扱いで弾かれる想定、最後で成功する。
+      if (url !== ENDPOINTS[2]) return new Response("Please include a meaningful User-Agent", { status: 429 });
+      return json(okBody);
+    });
+    await fetchToiletsInPrefecture("JP-31");
+    expect(urls).toEqual(ENDPOINTS);
+    expect(agents).toEqual([OVERPASS_USER_AGENT, OVERPASS_USER_AGENT, OVERPASS_USER_AGENT]);
+    expect(OVERPASS_USER_AGENT).toBe("LooMap/1.0 (+https://github.com/Uzu83/toilet-map)");
+    expect(OVERPASS_USER_AGENT).not.toMatch(/@/);
   });
 });

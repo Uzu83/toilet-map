@@ -116,14 +116,14 @@ describe("runOsmSyncChunk", () => {
     expect(result.error).toBeNull();
   });
 
-  it("時間切れが続くと同じ県を分割したカーソルを返す", async () => {
+  it("サーバーがクエリの時間切れを返すと同じ県を分割したカーソルを返す", async () => {
     const result = await runOsmSyncChunk({
       cursor: INITIAL_CURSOR,
       maxQueries: 1,
       maxAttempts: 1,
       budgetMs: 60_000,
       fetchToilets: async () => {
-        throw new Error("mirror -> timeout");
+        throw new Error("mirror -> runtime error: Query timed out in \"query\" at line 5 after 9 seconds.");
       },
       lookup: async () => [],
       apply: async () => ZERO,
@@ -357,5 +357,122 @@ describe("runOsmSyncChunk", () => {
       apply: async () => ZERO,
     });
     expect(attempts).toEqual([0, 1, 2]);
+  });
+
+  describe("本番の失敗（#68）の再現と既定値での予算配分", () => {
+    // 既定値（予算 45 秒、4 クエリ、1 回 15 秒、[timeout:8]、試行 3 回）をそのまま使う。
+    it("ミラーが応答しない（クライアント中断）だけなら分割せず、失敗回数を増やして同じ県に留まる", async () => {
+      let clock = 0;
+      const attempts: number[] = [];
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        now: () => clock,
+        sleep: async (ms) => {
+          clock += ms;
+        },
+        fetchToilets: async ({ attempt, timeoutMs }) => {
+          attempts.push(attempt);
+          clock += timeoutMs;
+          throw new Error("Overpass API 全ミラー失敗: https://mirror.test -> timeout");
+        },
+        lookup: async () => [],
+        apply: async () => ZERO,
+      });
+
+      // 15 秒 + 0.5 秒 + 15 秒で 3 回目の 15 秒は予算に入らない。
+      expect(attempts).toEqual([0, 1]);
+      expect(result.status).toBe("error");
+      expect(result.queries).toBe(1);
+      expect(result.skippedUnits).toBe(0);
+      expect(result.cursor).toEqual({ ...INITIAL_CURSOR, consecutiveFailures: 1 });
+    });
+
+    it("取り込めないまま失敗が続くと、4 回目の実行でその県だけ飛ばし、タイルは作らない", async () => {
+      let cursor: OsmSyncCursor = INITIAL_CURSOR;
+      const history: { index: number; failures: number; tiles: number; skipped: number }[] = [];
+      for (let run = 0; run < 5; run += 1) {
+        const result = await runOsmSyncChunk({
+          cursor,
+          maxAttempts: 1,
+          sleep: async () => {},
+          fetchToilets: async () => {
+            throw new Error("Overpass API 全ミラー失敗: https://mirror.test -> 504: Gateway Timeout");
+          },
+          lookup: async () => [],
+          apply: async () => ZERO,
+        });
+        cursor = result.cursor;
+        history.push({
+          index: cursor.prefectureIndex,
+          failures: cursor.consecutiveFailures,
+          tiles: cursor.tiles?.length ?? 0,
+          skipped: result.skippedUnits,
+        });
+      }
+      expect(history).toEqual([
+        { index: 0, failures: 1, tiles: 0, skipped: 0 },
+        { index: 0, failures: 2, tiles: 0, skipped: 0 },
+        { index: 0, failures: 3, tiles: 0, skipped: 0 },
+        { index: 1, failures: 0, tiles: 0, skipped: 1 },
+        { index: 1, failures: 1, tiles: 0, skipped: 0 },
+      ]);
+    });
+
+    it("県全体がクエリの時間切れなら再試行せずに分割し、残りの枠でタイルを取って 4 クエリを使い切る", async () => {
+      let clock = 0;
+      const calls: { bbox: unknown; attempt: number; timeoutSec: number }[] = [];
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        now: () => clock,
+        sleep: async (ms) => {
+          clock += ms;
+        },
+        fetchToilets: async ({ bbox, attempt, timeoutSec }) => {
+          calls.push({ bbox, attempt, timeoutSec });
+          if (!bbox) {
+            // 実測: [timeout:8] の北海道全体は約 10 秒で remark の時間切れが返る。
+            clock += 10_000;
+            throw new Error('Overpass API 全ミラー失敗: https://a.test -> runtime error: Query timed out in "query" at line 5 after 9 seconds.');
+          }
+          // 実測: 北海道の 4 分割タイルは 2〜6 秒。
+          clock += 6_000;
+          return [node(1_000 + calls.length)];
+        },
+        lookup: async () => [],
+        apply: async (ops) => ({ ...ZERO, inserted: ops.length }),
+      });
+
+      expect(calls.map((call) => call.attempt)).toEqual([0, 0, 0, 0]);
+      expect(calls[0]?.bbox).toBeNull();
+      expect(calls.slice(1).every((call) => Array.isArray(call.bbox))).toBe(true);
+      expect(calls.every((call) => call.timeoutSec === 8)).toBe(true);
+      expect(result.queries).toBe(4);
+      expect(result.inserted).toBe(3);
+      expect(result.status).toBe("partial");
+      expect(result.cursor.prefectureIndex).toBe(0);
+      expect(result.cursor.tiles).toHaveLength(1);
+      expect(clock).toBeLessThanOrEqual(45_000);
+    });
+
+    it("小さい県が数秒で返るなら 4 県を 1 回で進める", async () => {
+      let clock = 0;
+      const result = await runOsmSyncChunk({
+        cursor: INITIAL_CURSOR,
+        now: () => clock,
+        sleep: async (ms) => {
+          clock += ms;
+        },
+        fetchToilets: async () => {
+          // 実測: 鳥取の県全体は約 3 秒。
+          clock += 3_500;
+          return [];
+        },
+        lookup: async () => [],
+        apply: async () => ZERO,
+      });
+      expect(result.queries).toBe(4);
+      expect(result.status).toBe("ok");
+      expect(result.cursor.prefectureIndex).toBe(4);
+    });
   });
 });

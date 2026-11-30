@@ -1,5 +1,5 @@
 import type { OsmToiletNode } from "@/lib/osm";
-import { backoffDelayMs, isOverpassTimeout } from "@/lib/osmSync/backoff";
+import { backoffDelayMs, isOverpassQueryTimeout } from "@/lib/osmSync/backoff";
 import {
   OSM_SYNC_ATTEMPT_TIMEOUT_MS,
   OSM_SYNC_BUDGET_MS,
@@ -133,9 +133,12 @@ export async function runOsmSyncChunk(deps: RunOsmSyncDeps): Promise<ChunkResult
         break;
       } catch (err) {
         attemptError = sanitizeSyncError(err);
-        timedOut = isOverpassTimeout(attemptError);
+        timedOut = isOverpassQueryTimeout(attemptError);
         attempt += 1;
         nodes = null;
+        // クエリが大きすぎるなら、別のミラーで同じクエリを繰り返しても時間切れになる。
+        // 再試行で予算を使わず、すぐ分割して残りのクエリ枠でタイルを取りに行く。
+        if (timedOut) break;
       }
     }
 
