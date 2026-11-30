@@ -1,7 +1,7 @@
 // 週次 cron と同じ 1 チャンクをローカルから 1 回だけ走らせる。
 //   pnpm osm-sync
 // 必要な環境変数（.env.local）: NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SECRET_KEY
-// 019_osm_sync.sql を適用済みであること。Overpass に実際に問い合わせる。
+// 20261130061740_osm_sync.sql を適用済みであること。Overpass に実際に問い合わせる。
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

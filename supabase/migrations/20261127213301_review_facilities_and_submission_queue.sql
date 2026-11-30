@@ -1,9 +1,9 @@
 -- 20261127213301_review_facilities_and_submission_queue.sql — Issue #50
--- 旧番号 020: PR #55 が 019_osm_sync.sql を使うため、当時 020 とした。019 とは別のテーブル・関数だけを触るので、019 の適用有無に依存しない。
+-- 旧番号 020: PR #55 が当時 019_osm_sync.sql（現 20261130061740_osm_sync.sql）を使うため、当時 020 とした。osm_sync とは別のテーブル・関数だけを触るので、osm_sync の適用有無に依存しない。
 -- 実行: Supabase ダッシュボード > SQL Editor で全文ペースト → Run(または supabase db push)。冪等。
 -- 本番は 2026-11-27 にバージョン 20261127213301（名前 review_facilities_and_submission_queue）として適用済み。
 --    未適用の環境ではレビュー API / 管理キューのコードが走ると RPC 不在で 500 になる。
---    適用順: 001–018(と 019 があれば 019)のあと本ファイル → live smoke → コードを本番へ。
+--    適用順: 001–018 のあと本ファイル。辞書順では後続の 20261128071420 / 20261130061740（旧 019_osm_sync.sql）より前。live smoke → コードを本番へ。
 -- ⚠️ live smoke 必須: plpgsql の行ロック・30m 重複・承認時だけ toilets を書くことは vitest モックでは見えない。
 --
 -- やること:
