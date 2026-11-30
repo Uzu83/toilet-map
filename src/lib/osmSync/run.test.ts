@@ -379,8 +379,9 @@ describe("runOsmSyncChunk", () => {
         apply: async () => ZERO,
       });
 
-      // 15 秒 + 0.5 秒 + 15 秒で 3 回目の 15 秒は予算に入らない。
-      expect(attempts).toEqual([0, 1]);
+      // 14 + 0.5 + 14 + 1 + 14 = 43.5 秒。3 つのミラーすべてに 1 回ずつ届く（Codex 指摘）。
+      expect(attempts).toEqual([0, 1, 2]);
+      expect(clock).toBeLessThanOrEqual(45_000);
       expect(result.status).toBe("error");
       expect(result.queries).toBe(1);
       expect(result.skippedUnits).toBe(0);

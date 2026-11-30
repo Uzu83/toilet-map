@@ -188,7 +188,7 @@ describe("executeOsmSync", () => {
       vi.useRealTimers();
     });
 
-    it("先頭ミラーが 15 秒で中断されても、再試行は次のミラーで成功し、県を進める", async () => {
+    it("先頭ミラーが 14 秒で中断されても、再試行は次のミラーで成功し、県を進める", async () => {
       vi.useFakeTimers();
       const urls: string[] = [];
       vi.stubGlobal(
@@ -214,7 +214,7 @@ describe("executeOsmSync", () => {
       const { db, calls } = fakeDb({});
 
       const running = executeOsmSync(db, { sleep: async () => {} });
-      await vi.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(14_000);
       const result = await running;
 
       expect(urls[0]).toContain("ovp.dresel.systems");

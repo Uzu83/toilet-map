@@ -238,7 +238,7 @@ async function postOverpass(
     } catch (err) {
       const aborted = signal?.aborted || (err instanceof Error && err.name === "AbortError");
       if (aborted) {
-        // 呼び出し側の中断（週次同期なら 1 回あたり 15 秒）は、その試行の残り時間が
+        // 呼び出し側の中断（週次同期なら 1 回あたり 14 秒）は、その試行の残り時間が
         // 尽きたという意味なので、ここで打ち切る。次のミラーへは呼び出し側が
         // startEndpoint をずらした再試行で進む。
         errors.push(`${endpoint} -> timeout`);
