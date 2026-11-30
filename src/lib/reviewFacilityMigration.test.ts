@@ -15,7 +15,7 @@ function body(fn: string): string {
 }
 
 describe(FILE, () => {
-  it("ファイル名は一意で、001–018（と 019 があれば 019）より辞書順で後に並ぶ", () => {
+  it("ファイル名は一意で、001–018 より辞書順で後に並ぶ", () => {
     const files = readdirSync(DIR)
       .filter((f) => f.endsWith(".sql"))
       .sort();
@@ -24,7 +24,7 @@ describe(FILE, () => {
     expect(files).not.toContain("019_review_facilities_and_submission_queue.sql");
     expect(new Set(files).size).toBe(files.length);
     // supabase db push はファイル名の辞書順で適用する。
-    // 019_osm_sync.sql（PR #55）も "019_" < "2026..." なので本ファイルより先になる。
+    // 20261130061740_osm_sync.sql（PR #55、旧 019_osm_sync.sql）は本ファイルより辞書順で後になる。
     for (const f of files) {
       if (/^0\d{2}_/.test(f)) {
         expect(f < FILE, `${f} should sort before ${FILE}`).toBe(true);

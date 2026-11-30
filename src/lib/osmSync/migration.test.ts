@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { OSM_SYNC_MAX_DURATION_SEC } from "@/lib/osmSync/config";
 import { OSM_SYNC_MUTABLE_FIELDS } from "@/lib/osmSync/policy";
 
-const sql = readFileSync("supabase/migrations/019_osm_sync.sql", "utf8");
+const sql = readFileSync("supabase/migrations/20261130061740_osm_sync.sql", "utf8");
 const route = readFileSync("src/app/api/cron/osm-sync/route.ts", "utf8");
 const vercel = readFileSync("vercel.json", "utf8");
 
-describe("019_osm_sync.sql", () => {
+describe("20261130061740_osm_sync.sql", () => {
   it("toilets を削除せず、user 行と管理編集と null 上書きを拒否する", () => {
     expect(sql).not.toMatch(/delete\s+from\s+toilets/i);
     expect(sql).not.toMatch(/truncate\s+(table\s+)?toilets/i);
