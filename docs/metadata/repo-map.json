@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-26T21:53:46.300Z",
-  "git_head": "863a3eaf9be0886a34379d9fa3caf0ffcef064bf",
+  "generated_at": "2026-11-28T21:27:18.732Z",
+  "git_head": "b1fc5fe5d0a7d8ad64c0b4f83f88e83eac27e82d",
   "generated_by": "scripts/generate-repo-map.mjs",
-  "file_count": 239,
-  "route_count": 23
+  "file_count": 280,
+  "route_count": 28
 }

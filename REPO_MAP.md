@@ -16,7 +16,7 @@
 <!-- repo-map:auto:begin -->
 <!-- このブロックは scripts/generate-repo-map.mjs が再生成する。手で編集しない -->
 
-_最終生成: 2026-11-26T21:53:46.292Z / commit: 863a3ea_
+_最終生成: 2026-11-28T21:27:18.722Z / commit: b1fc5fe_
 
 ### トップレベル構成
 
@@ -43,11 +43,11 @@ _最終生成: 2026-11-26T21:53:46.292Z / commit: 863a3ea_
 | `public/` | 8 |
 | `README.md` | 1 |
 | `REPO_MAP.md` | 1 |
-| `scripts/` | 3 |
+| `scripts/` | 4 |
 | `sentry.edge.config.ts` | 1 |
 | `sentry.server.config.ts` | 1 |
-| `src/` | 129 |
-| `supabase/` | 19 |
+| `src/` | 167 |
+| `supabase/` | 21 |
 | `tsconfig.json` | 1 |
 | `vendor/` | 17 |
 | `vercel.json` | 1 |
@@ -70,10 +70,15 @@ _最終生成: 2026-11-26T21:53:46.292Z / commit: 863a3ea_
 - `src/app/api/admin/facility-claims/[id]/route.ts`
 - `src/app/api/admin/login/route.ts`
 - `src/app/api/admin/logout/route.ts`
+- `src/app/api/admin/passkey/login/options/route.ts`
+- `src/app/api/admin/passkey/login/verify/route.ts`
+- `src/app/api/admin/passkey/register/options/route.ts`
+- `src/app/api/admin/passkey/register/verify/route.ts`
 - `src/app/api/admin/reviews/route.ts`
 - `src/app/api/admin/submissions/[id]/route.ts`
 - `src/app/api/admin/suggestions/[id]/route.ts`
 - `src/app/api/admin/toilets/[id]/route.ts`
+- `src/app/api/cron/osm-sync/route.ts`
 - `src/app/api/reviews/route.ts`
 - `src/app/api/submissions/route.ts`
 - `src/app/api/toilets/[id]/route.ts`
@@ -87,6 +92,7 @@ _最終生成: 2026-11-26T21:53:46.292Z / commit: 863a3ea_
 - `pnpm lint` — `eslint`
 - `pnpm test` — `vitest run`
 - `pnpm seed` — `tsx scripts/seed-osm.ts`
+- `pnpm osm-sync` — `tsx scripts/osm-sync.ts`
 - `pnpm verify:skills` — `diff -ru .agents/skills .claude/skills`
 - `pnpm verify` — `pnpm verify:skills && pnpm lint && pnpm exec next typegen && pnpm exec tsc --noEmit && pnpm test && pnpm build`
 <!-- repo-map:auto:end -->
