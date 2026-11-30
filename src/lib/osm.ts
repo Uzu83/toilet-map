@@ -14,14 +14,20 @@
 
 import { usableToiletName } from "@/lib/toiletName";
 
+// #68 — 先頭は ovp.dresel.systems のアジア版（Geofabrik のアジア抽出、日本を含む、毎日更新、
+//   API キー不要、1 IP あたり同時 4 クエリまで）。2026-12-01 の実測で、鳥取の県全体クエリが
+//   約 3 秒で返ったのはここだけだった。overpass-api.de は過負荷で、識別できる User-Agent を求める。
+//   overpass.kumi.systems は overpass.private.coffee の旧名（OSM Wiki）で、実測では接続後 45 秒
+//   無応答だったため外した。private.coffee は最後の予備（実測時のデータ時刻は 2026-07-24 で古い）。
 const OVERPASS_ENDPOINTS = [
+  "https://ovp.dresel.systems/api-as/interpreter",
   "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
 ];
 
-const USER_AGENT =
-  "toilet-map-seed/1.0 (+https://github.com/Uzu83/toilet-map)";
+// 公開ミラーの利用条件どおり、アプリを識別できる User-Agent を毎回付ける。
+// 連絡先はリポジトリの URL だけにする（メールアドレスは載せない）。
+export const OVERPASS_USER_AGENT = "LooMap/1.0 (+https://github.com/Uzu83/toilet-map)";
 
 export type OsmToiletNode = {
   osmId: number;
@@ -210,7 +216,7 @@ async function postOverpass(
         headers: {
           "content-type": "application/x-www-form-urlencoded",
           accept: "application/json",
-          "user-agent": USER_AGENT,
+          "user-agent": OVERPASS_USER_AGENT,
         },
         body: `data=${encodeURIComponent(query)}`,
         signal,
@@ -232,7 +238,7 @@ async function postOverpass(
     } catch (err) {
       const aborted = signal?.aborted || (err instanceof Error && err.name === "AbortError");
       if (aborted) {
-        // 呼び出し側の中断（週次同期なら 1 回あたり 12 秒）は、その試行の残り時間が
+        // 呼び出し側の中断（週次同期なら 1 回あたり 14 秒）は、その試行の残り時間が
         // 尽きたという意味なので、ここで打ち切る。次のミラーへは呼び出し側が
         // startEndpoint をずらした再試行で進む。
         errors.push(`${endpoint} -> timeout`);

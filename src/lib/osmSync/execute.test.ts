@@ -188,7 +188,7 @@ describe("executeOsmSync", () => {
       vi.useRealTimers();
     });
 
-    it("先頭ミラーが 12 秒で中断されても、再試行は次のミラーで成功し、県を進める", async () => {
+    it("先頭ミラーが 14 秒で中断されても、再試行は次のミラーで成功し、県を進める", async () => {
       vi.useFakeTimers();
       const urls: string[] = [];
       vi.stubGlobal(
@@ -214,11 +214,11 @@ describe("executeOsmSync", () => {
       const { db, calls } = fakeDb({});
 
       const running = executeOsmSync(db, { sleep: async () => {} });
-      await vi.advanceTimersByTimeAsync(12_000);
+      await vi.advanceTimersByTimeAsync(14_000);
       const result = await running;
 
-      expect(urls[0]).toContain("overpass-api.de");
-      expect(urls[1]).toContain("overpass.kumi.systems");
+      expect(urls[0]).toContain("ovp.dresel.systems");
+      expect(urls[1]).toContain("overpass-api.de");
       const finish = calls.find((call) => call.fn === "osm_sync_finish");
       expect(finish?.args.p_status).toBe("ok");
       // 回転しなければ 3 回とも先頭のミラーで、県は分割されて進まない。

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { overpassRemarkError } from "@/lib/osm";
-import { backoffDelayMs, isOverpassTimeout } from "@/lib/osmSync/backoff";
+import { backoffDelayMs, isOverpassQueryTimeout } from "@/lib/osmSync/backoff";
 import { cronAuthorized } from "@/lib/osmSync/auth";
 import { sanitizeSyncError } from "@/lib/osmSync/sanitize";
 
@@ -31,12 +31,23 @@ describe("backoffDelayMs", () => {
   });
 });
 
-describe("isOverpassTimeout", () => {
-  it("時間切れと 504 は分割対象、429 は対象外", () => {
-    expect(isOverpassTimeout("Overpass API 全ミラー失敗: https://example.test -> timeout")).toBe(true);
-    expect(isOverpassTimeout("upstream 504")).toBe(true);
-    expect(isOverpassTimeout("The operation was aborted")).toBe(true);
-    expect(isOverpassTimeout("429 Too Many Requests")).toBe(false);
+describe("isOverpassQueryTimeout", () => {
+  it("サーバーが返したクエリの時間切れ・メモリ超過だけを分割対象にする", () => {
+    // #68 の実測で ovp.dresel.systems が [timeout:8] の北海道全体に返した remark。
+    expect(
+      isOverpassQueryTimeout(
+        'Overpass API 全ミラー失敗: https://a.test -> runtime error: Query timed out in "query" at line 5 after 9 seconds. https://b.test -> timeout',
+      ),
+    ).toBe(true);
+    expect(isOverpassQueryTimeout("runtime error: Query run out of memory using about 2048 MB of RAM.")).toBe(true);
+  });
+
+  it("クライアント中断・504・429・接続エラーはミラーの不調なので分割しない", () => {
+    expect(isOverpassQueryTimeout("Overpass API 全ミラー失敗: https://example.test -> timeout")).toBe(false);
+    expect(isOverpassQueryTimeout("https://example.test -> 504: Gateway Timeout")).toBe(false);
+    expect(isOverpassQueryTimeout("The operation was aborted")).toBe(false);
+    expect(isOverpassQueryTimeout("429 Too Many Requests")).toBe(false);
+    expect(isOverpassQueryTimeout("https://example.test -> fetch failed")).toBe(false);
   });
 });
 
