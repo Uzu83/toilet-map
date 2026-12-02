@@ -30,6 +30,7 @@ import { PendingMarkers } from "./PendingMarkers";
 import { AddToiletFlow } from "./AddToiletFlow";
 import type { Toilet, ToiletSubmission } from "@/types/toilet";
 import { HAKATA_STATION } from "@/lib/geo";
+import { createLatestRequestGate } from "@/lib/latestRequest";
 
 // WHY VIEW_KEY をローカル定数にしたままにするか:
 //   HAKATA_STATION は geo.ts に集中させたが、VIEW_KEY は localStorage のキー名で
@@ -181,27 +182,31 @@ export default function ToiletMap() {
   }, []);
 
   // 1 度だけ生成する debounce 済み fetch。zustand setter は安定なので deps は実質固定。
-  const refetch = useMemo(
-    () =>
-      debounce(async (bounds: L.LatLngBounds) => {
-        setLoading(true);
-        try {
-          const [t, pending] = await Promise.all([
-            fetchToilets(bounds),
-            fetchPending(bounds),
-          ]);
-          setToilets(t);
-          setPendingSubmissions(pending);
-          setHasFetched(true);
-          setError(null);
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "fetch failed");
-        } finally {
-          setLoading(false);
-        }
-      }, 500),
-    [setLoading, setToilets, setPendingSubmissions]
-  );
+  // #70 — 応答は投げた順に返るとは限らない。最後に投げた bbox の応答だけを反映し、
+  //   Loading もその応答が返るまで出し続ける(古い範囲の応答で上書き・早期終了しない)。
+  const refetch = useMemo(() => {
+    const gate = createLatestRequestGate();
+    return debounce(async (bounds: L.LatLngBounds) => {
+      const request = gate.next();
+      setLoading(true);
+      try {
+        const [t, pending] = await Promise.all([
+          fetchToilets(bounds),
+          fetchPending(bounds),
+        ]);
+        if (!request.isLatest()) return;
+        setToilets(t);
+        setPendingSubmissions(pending);
+        setHasFetched(true);
+        setError(null);
+      } catch (e) {
+        if (!request.isLatest()) return;
+        setError(e instanceof Error ? e.message : "fetch failed");
+      } finally {
+        if (request.isLatest()) setLoading(false);
+      }
+    }, 500);
+  }, [setLoading, setToilets, setPendingSubmissions]);
 
   const onBoundsChange = useCallback(
     (b: L.LatLngBounds) => {
