@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getServerSupabasePublishable } from "@/lib/supabase/server";
 import { parseBbox } from "@/lib/geo";
+import { collectToiletsInBbox } from "@/lib/toiletsInBbox";
 
 export const runtime = "nodejs";
 
@@ -16,23 +17,24 @@ export async function GET(request: NextRequest) {
   if (!parsed) {
     return NextResponse.json({ error: "bbox format: minLng,minLat,maxLng,maxLat" }, { status: 400 });
   }
-  const [minLng, minLat, maxLng, maxLat] = parsed;
 
   try {
     const supabase = getServerSupabasePublishable();
-    const { data, error } = await supabase.rpc("toilets_in_bbox", {
-      min_lng: minLng,
-      min_lat: minLat,
-      max_lng: maxLng,
-      max_lat: maxLat,
-      result_limit: 500,
-    });
-    if (error) {
-      // #21 — raw DB error は外部に返さない(スキーマ情報が漏れる)。サーバーログに記録してジェネリック応答。
-      console.error("[api/toilets] supabase error", error);
-      return NextResponse.json({ error: "internal error" }, { status: 500 });
-    }
-    return NextResponse.json({ toilets: data ?? [] });
+    const toilets = await collectToiletsInBbox(async (bbox, limit) => {
+      const { data, error } = await supabase.rpc("toilets_in_bbox", {
+        min_lng: bbox[0],
+        min_lat: bbox[1],
+        max_lng: bbox[2],
+        max_lat: bbox[3],
+        result_limit: limit,
+      });
+      if (error) {
+        // catch 側でサーバーログに残し、応答はジェネリックにする(#21)。
+        throw error;
+      }
+      return Array.isArray(data) ? data : [];
+    }, parsed);
+    return NextResponse.json({ toilets });
   } catch (err) {
     // #21 — 例外メッセージも外部には返さない。
     console.error("[api/toilets] unexpected error", err);
