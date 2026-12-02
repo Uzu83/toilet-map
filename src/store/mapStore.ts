@@ -24,7 +24,14 @@ export type MapNotice = { kind: "deepLinkMissing" | "locateDenied" };
 
 type MapState = {
   toilets: Toilet[];
+  /** bbox 取得結果を入れる。pinnedToilet があれば、結果に無くても残す(#70) */
   setToilets: (t: Toilet[]) => void;
+  /**
+   * 共有リンク(?id=)で開いた施設。表示範囲の取得結果が届く前や、古い範囲の応答で一覧が
+   * 置き換わってもピンが消えないよう、別のピンを選ぶかシートを閉じるまで一覧に残す(#70)。
+   */
+  pinnedToilet: Toilet | null;
+  pinToilet: (t: Toilet) => void;
   selectedId: string | null;
   select: (id: string | null) => void;
   userPos: { lat: number; lng: number } | null;
@@ -130,11 +137,15 @@ function persistFilters(f: Filters) {
 
 export const useMapStore = create<MapState>((set, get) => ({
   toilets: [],
-  setToilets: (toilets) => set({ toilets }),
+  setToilets: (toilets) => set((s) => ({ toilets: withPinned(toilets, s.pinnedToilet) })),
+  pinnedToilet: null,
+  pinToilet: (t) => set((s) => ({ pinnedToilet: t, toilets: withPinned(s.toilets, t) })),
   selectedId: null,
   select: (selectedId) =>
     set((s) => ({
       selectedId,
+      // 共有リンクの施設から離れたら(別ピン選択・シートを閉じる)固定を解く。
+      pinnedToilet: s.pinnedToilet && s.pinnedToilet.id === selectedId ? s.pinnedToilet : null,
       // 無効共有リンク案内は、ユーザーが別ピンを開けたら用済み。locateDenied は残す。
       notice:
         selectedId && s.notice?.kind === "deepLinkMissing" ? null : s.notice,
@@ -194,6 +205,12 @@ export const useMapStore = create<MapState>((set, get) => ({
   notice: null,
   setNotice: (notice) => set({ notice }),
 }));
+
+/** pinned が一覧に無ければ末尾に足す(同じ id は二重にしない)。 */
+export function withPinned(toilets: Toilet[], pinned: Toilet | null): Toilet[] {
+  if (!pinned || toilets.some((t) => t.id === pinned.id)) return toilets;
+  return [...toilets, pinned];
+}
 
 export function applyFilters(toilets: Toilet[], filters: Filters, favorites: Set<string>): Toilet[] {
   return toilets.filter((t) => {

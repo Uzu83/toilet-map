@@ -18,7 +18,7 @@ function markDeepLinkMissing() {
 export function DeepLinkResolver() {
   const map = useMap();
   const select = useMapStore((s) => s.select);
-  const setToilets = useMapStore((s) => s.setToilets);
+  const pinToilet = useMapStore((s) => s.pinToilet);
   const selectedId = useMapStore((s) => s.selectedId);
   const resolvedRef = useRef(false);
   const prevSelectedRef = useRef<string | null>(null);
@@ -47,7 +47,8 @@ export function DeepLinkResolver() {
             markDeepLinkMissing();
             return;
           }
-          setToilets([t]);
+          // setToilets([t]) だと、元の表示範囲の bbox 応答が後から届いた時点でピンが消える(#70)。
+          pinToilet(t);
           map.flyTo([t.lat, t.lng], 16, { duration: 0.6 });
           setTimeout(() => select(t.id), 200);
         } catch {
@@ -62,7 +63,7 @@ export function DeepLinkResolver() {
     if (view) {
       map.flyTo([view.lat, view.lng], view.zoom, { duration: 0.6 });
     }
-  }, [map, select, setToilets]);
+  }, [map, select, pinToilet]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
