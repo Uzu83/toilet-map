@@ -128,6 +128,7 @@
   "map": {
     "loading": "正在加载地图…",
     "loadError": "加载错误：{message}",
+    "loadErrorTimeout": "加载超时。移动地图即可重试。",
     "emptyFiltered": "没有符合筛选条件的厕所",
     "emptyFilteredHint": "请取消筛选或尝试其他区域",
     "emptyArea": "该区域暂无厕所信息",

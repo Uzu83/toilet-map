@@ -62,7 +62,7 @@ npm run seed -- --list                   # 市区プリセット + 都道府県�
 ## アーキテクチャ要点
 
 - **マップ描画は完全クライアント**: `src/components/Map/ToiletMap.tsx` は `"use client"`、`src/app/page.tsx` から `ClientToiletMap` ラッパー経由で `dynamic(..., { ssr: false })` 読み込み。Leaflet は `window` を触るため SSR 不可。Next 16 は `ssr: false` を Server Component から呼べないので Client ラッパーが必須。
-- **bbox フェッチ**: マップ移動時に `BoundsWatcher` が `moveend/zoomend` を購読 → `debounce(500ms)` → `GET /api/toilets?bbox=...` → `toilets_in_bbox` PostGIS RPC。`fetchToilets` は 5xx に対して 1 回リトライ。
+- **bbox フェッチ**: マップ移動時に `BoundsWatcher` が `moveend/zoomend` を購読 → `debounce(500ms)` → `GET /api/toilets?bbox=...` → `toilets_in_bbox` PostGIS RPC。RPC は 1 回最大 1000 件なので、上限に達した区画は 4 分割して取り直す(#72)。クライアントの fetch は `AbortSignal.timeout`(10 秒)付きで、5xx / 失敗に対して 1 回リトライ。
 - **書き込みは API ルート経由のみ**: RLS で `toilets` / `reviews` の INSERT は publishable key に閉じている。`POST /api/reviews` は secret key で書き込む(`getServerSupabaseSecret()`)。
 - **Rate limit**: `src/lib/rateLimit.ts` の in-memory キャッシュで「同 IP × 同トイレ × 1時間 = 1件」。Vercel サーバーレスではインスタンス境界をまたぐと甘くなる。厳格化は Phase 2 で `reviews.ip_hash + created_at` を SQL で見る方式に切替。
 - **ピン色 (access_level enum)**: `open=青(声かけ不要) / ask=黄(一声) / permission=赤(許可)`。色定義は `src/types/toilet.ts` の `ACCESS_LEVELS` と `src/app/globals.css` の `--pin-*` で二重管理しない方針 — 型側を真実とする。`effectiveAccess(t)` は dominant → inferred の優先で色決定。

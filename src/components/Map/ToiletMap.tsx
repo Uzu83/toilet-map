@@ -28,9 +28,9 @@ import { FlyToWatcher } from "./FlyToWatcher";
 import { AddModeWatcher } from "./AddModeWatcher";
 import { PendingMarkers } from "./PendingMarkers";
 import { AddToiletFlow } from "./AddToiletFlow";
-import type { Toilet, ToiletSubmission } from "@/types/toilet";
 import { HAKATA_STATION } from "@/lib/geo";
 import { createLatestRequestGate } from "@/lib/latestRequest";
+import { MAP_FETCH_TIMEOUT_MESSAGE, fetchMapPending, fetchMapToilets } from "@/lib/fetchMapToilets";
 
 // WHY VIEW_KEY をローカル定数にしたままにするか:
 //   HAKATA_STATION は geo.ts に集中させたが、VIEW_KEY は localStorage のキー名で
@@ -97,48 +97,10 @@ function BoundsWatcher({ onChange }: { onChange: (b: L.LatLngBounds) => void }) 
   return null;
 }
 
-async function fetchToilets(bounds: L.LatLngBounds): Promise<Toilet[]> {
+function bboxParam(bounds: L.LatLngBounds): string {
   const sw = bounds.getSouthWest();
   const ne = bounds.getNorthEast();
-  const bbox = `${sw.lng},${sw.lat},${ne.lng},${ne.lat}`;
-  const url = `/api/toilets?bbox=${bbox}`;
-  // 一時的なサーバエラーは 1 回だけリトライ(指数バックオフ最小)
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) {
-        if (res.status >= 500 && attempt === 0) {
-          await new Promise((r) => setTimeout(r, 400));
-          continue;
-        }
-        throw new Error(`API ${res.status}`);
-      }
-      const json = (await res.json()) as { toilets?: Toilet[] };
-      return json.toilets ?? [];
-    } catch (e) {
-      if (attempt === 0) {
-        await new Promise((r) => setTimeout(r, 400));
-        continue;
-      }
-      throw e;
-    }
-  }
-  return [];
-}
-
-// pending 申請(薄色ピン)。非クリティカルなので失敗してもメイン表示を止めず空配列を返す。
-async function fetchPending(bounds: L.LatLngBounds): Promise<ToiletSubmission[]> {
-  const sw = bounds.getSouthWest();
-  const ne = bounds.getNorthEast();
-  const bbox = `${sw.lng},${sw.lat},${ne.lng},${ne.lat}`;
-  try {
-    const res = await fetch(`/api/submissions?bbox=${bbox}`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const json = (await res.json()) as { submissions?: ToiletSubmission[] };
-    return json.submissions ?? [];
-  } catch {
-    return [];
-  }
+  return `${sw.lng},${sw.lat},${ne.lng},${ne.lat}`;
 }
 
 function noticeMessage(
@@ -190,9 +152,10 @@ export default function ToiletMap() {
       const request = gate.next();
       setLoading(true);
       try {
+        const bbox = bboxParam(bounds);
         const [t, pending] = await Promise.all([
-          fetchToilets(bounds),
-          fetchPending(bounds),
+          fetchMapToilets(bbox),
+          fetchMapPending(bbox),
         ]);
         if (!request.isLatest()) return;
         setToilets(t);
@@ -312,7 +275,7 @@ export default function ToiletMap() {
       )}
       {error && (
         <div className="map-chrome absolute left-4 top-20 z-1000 px-3 py-2 text-sm text-[var(--ink)]">
-          {tm("loadError", { message: error })}
+          {error === MAP_FETCH_TIMEOUT_MESSAGE ? tm("loadErrorTimeout") : tm("loadError", { message: error })}
         </div>
       )}
     </div>

@@ -128,6 +128,7 @@
   "map": {
     "loading": "Loading map…",
     "loadError": "Load error: {message}",
+    "loadErrorTimeout": "The request timed out. Move the map to try again.",
     "emptyFiltered": "No toilets match your filters",
     "emptyFilteredHint": "Remove filters or try a different area",
     "emptyArea": "No toilet data in this area yet",
