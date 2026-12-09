@@ -16,6 +16,7 @@ import {
   type Toilet,
 } from "@/types/toilet";
 import { makePinIcon } from "./pinIcon";
+import { splitSelectedToilet } from "@/lib/splitSelectedToilet";
 import { useMapStore } from "@/store/mapStore";
 
 type Props = {
@@ -30,6 +31,8 @@ export function ClusteredMarkers({ toilets, selectedId: selectedIdProp, onSelect
   const selectedId = selectedIdProp ?? highlightedId;
   const map = useMap();
   const groupRef = useRef<L.MarkerClusterGroup | null>(null);
+  // #75 — 選択ピンはクラスタに入れず、地図に直接置く(混んだ場所でまとめ表示に隠れないように)。
+  const selectedMarkerRef = useRef<L.Marker | null>(null);
   // SR 用ラベルの翻訳。a11y = marker/cluster 名、access = アクセスレベルのラベル、
   // pinSheet = 無名トイレのフォールバック名(unnamed)。
   const ta11y = useTranslations("a11y");
@@ -104,17 +107,21 @@ export function ClusteredMarkers({ toilets, selectedId: selectedIdProp, onSelect
     return () => {
       map.removeLayer(group);
       groupRef.current = null;
+      selectedMarkerRef.current?.remove();
+      selectedMarkerRef.current = null;
     };
   }, [map]);
 
   // toilets / selectedId 変更時にマーカー再構築。
-  // 選択中ピンを最後に追加して z-index で前面表示。
+  // 選択中ピンはクラスタ用グループの外(地図に直接)に置き、z-index で前面表示。
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
     group.clearLayers();
-    let selectedMarker: L.Marker | null = null;
-    for (const t of toilets) {
+    selectedMarkerRef.current?.remove();
+    selectedMarkerRef.current = null;
+    const { clustered, selected } = splitSelectedToilet(toilets, selectedId);
+    for (const t of selected ? [...clustered, selected] : clustered) {
       const isSelected = t.id === selectedId;
       const label = markerLabel(t);
       const marker = L.marker([t.lat, t.lng], {
@@ -134,14 +141,17 @@ export function ClusteredMarkers({ toilets, selectedId: selectedIdProp, onSelect
         alt: label,
       });
       marker.on("click", () => onSelect(t.id));
-      if (isSelected) selectedMarker = marker;
-      else group.addLayer(marker);
+      if (isSelected) {
+        marker.addTo(map);
+        selectedMarkerRef.current = marker;
+      } else {
+        group.addLayer(marker);
+      }
     }
-    if (selectedMarker) group.addLayer(selectedMarker);
     // markerLabel は ta11y/taccess に依存して毎レンダー再生成される。
     // ロケール切替時にラベルを作り直したいので翻訳関数を deps に含める。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toilets, selectedId, onSelect, ta11y, taccess]);
+  }, [map, toilets, selectedId, onSelect, ta11y, taccess]);
 
   return null;
 }
