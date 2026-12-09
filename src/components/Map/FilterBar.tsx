@@ -21,7 +21,7 @@ export function FilterBar({ visibleCount }: { visibleCount: number }) {
   const anyOn = Object.values(filters).some(Boolean);
 
   return (
-    <div className="absolute inset-x-0 top-0 z-1000 px-2 pt-2">
+    <div data-map-top-overlay="" className="absolute inset-x-0 top-0 z-1000 px-2 pt-2">
       <div className="map-chrome scrollbar-none mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto whitespace-nowrap px-2 py-1.5 md:flex-wrap md:overflow-visible md:whitespace-normal">
         {CHIPS.map((c) => {
           const active = filters[c.key];

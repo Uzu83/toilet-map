@@ -23,7 +23,7 @@ const HAMANAKA: Toilet = {
 const HAKATA: Toilet = { ...HAMANAKA, id: "00000000-0000-4000-8000-000000000001", lat: 33.59, lng: 130.42 };
 
 beforeEach(() => {
-  useMapStore.setState({ toilets: [], pinnedToilet: null, selectedId: null, notice: null });
+  useMapStore.setState({ toilets: [], pinnedToilet: null, selectedId: null, highlightedId: null, notice: null });
 });
 
 describe("withPinned", () => {
@@ -66,5 +66,24 @@ describe("deep-linked toilet pin (#70)", () => {
     useMapStore.getState().select(HAMANAKA.id);
     useMapStore.getState().select(null);
     expect(useMapStore.getState().pinnedToilet).toBeNull();
+  });
+});
+
+describe("highlighted pin after closing the sheet (#75)", () => {
+  it("keeps the last selected toilet highlighted after the sheet is closed", () => {
+    const s = useMapStore.getState();
+    s.pinToilet(HAMANAKA);
+    s.select(HAMANAKA.id);
+    expect(useMapStore.getState().highlightedId).toBe(HAMANAKA.id);
+    useMapStore.getState().select(null);
+    expect(useMapStore.getState().selectedId).toBeNull();
+    expect(useMapStore.getState().highlightedId).toBe(HAMANAKA.id);
+  });
+
+  it("moves the highlight when another toilet is selected", () => {
+    useMapStore.getState().select(HAMANAKA.id);
+    useMapStore.getState().select(null);
+    useMapStore.getState().select(HAKATA.id);
+    expect(useMapStore.getState().highlightedId).toBe(HAKATA.id);
   });
 });

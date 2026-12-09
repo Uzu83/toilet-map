@@ -34,6 +34,11 @@ type MapState = {
   pinToilet: (t: Toilet) => void;
   selectedId: string | null;
   select: (id: string | null) => void;
+  /**
+   * 最後に選んだ施設。詳細カードを閉じても(selectedId=null)残し、そのピンを選択中の見た目の
+   * ままにして、ほかのピンと区別できるようにする(#75)。別のピンを選ぶとそちらに移る。
+   */
+  highlightedId: string | null;
   userPos: { lat: number; lng: number } | null;
   setUserPos: (p: { lat: number; lng: number } | null) => void;
 
@@ -141,9 +146,11 @@ export const useMapStore = create<MapState>((set, get) => ({
   pinnedToilet: null,
   pinToilet: (t) => set((s) => ({ pinnedToilet: t, toilets: withPinned(s.toilets, t) })),
   selectedId: null,
+  highlightedId: null,
   select: (selectedId) =>
     set((s) => ({
       selectedId,
+      highlightedId: selectedId ?? s.highlightedId,
       // 共有リンクの施設から離れたら(別ピン選択・シートを閉じる)固定を解く。
       pinnedToilet: s.pinnedToilet && s.pinnedToilet.id === selectedId ? s.pinnedToilet : null,
       // 無効共有リンク案内は、ユーザーが別ピンを開けたら用済み。locateDenied は残す。
