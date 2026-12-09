@@ -70,9 +70,13 @@ export default async function HomePage({
           className="z-10 shrink-0 border-t border-[var(--rule)] bg-[var(--paper)] px-3 py-2 text-xs text-[var(--muted)]"
         >
           <p className="mb-1 font-medium text-[var(--ink)]">{tApp("popularAreas")}</p>
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
+          {/*
+            #79 — 折り返さず 1 行で横スクロール。英語など長い地名で 2 行になると、そのぶん地図が
+            低くなり、表示範囲と件数表示が言語で変わっていた。
+          */}
+          <ul className="scrollbar-none flex flex-nowrap gap-x-3 overflow-x-auto">
             {featuredAreas.map((a) => (
-              <li key={a.slug}>
+              <li key={a.slug} className="shrink-0">
                 <Link
                   href={`/area/${a.slug}`}
                   className="inline-flex min-h-11 items-center text-[var(--ink)] underline-offset-2 hover:underline"
