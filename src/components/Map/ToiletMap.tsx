@@ -26,6 +26,7 @@ import { DeepLinkResolver } from "./DeepLinkResolver";
 import { AutoLocate } from "./AutoLocate";
 import { FlyToWatcher } from "./FlyToWatcher";
 import { DataUpdatedDate } from "./DataUpdatedDate";
+import { SelectedPinOffset } from "./SelectedPinOffset";
 import { AddModeWatcher } from "./AddModeWatcher";
 import { PendingMarkers } from "./PendingMarkers";
 import { AddToiletFlow } from "./AddToiletFlow";
@@ -220,6 +221,7 @@ export default function ToiletMap() {
         <DeepLinkResolver />
         <AutoLocate />
         <FlyToWatcher />
+        <SelectedPinOffset />
         <AddModeWatcher />
         <PendingMarkers />
         <SearchBar />

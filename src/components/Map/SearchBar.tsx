@@ -157,7 +157,7 @@ export function SearchBar() {
         検索は w-full max-w-md のため、ビューポートが約 33.5rem 以下だと右端がバッジに食われる。
         狭い幅だけ右パディング 4rem を取り、バッジとの間を空ける。広い画面では中央寄せのまま。
     */
-    <div className="absolute left-1/2 top-16 z-1000 w-full max-w-md -translate-x-1/2 pl-2 pr-2 max-[36rem]:pr-16">
+    <div data-map-top-overlay="" className="absolute left-1/2 top-16 z-1000 w-full max-w-md -translate-x-1/2 pl-2 pr-2 max-[36rem]:pr-16">
       <div className="relative">
         {/*
           WHY (min-h-11 の理由):

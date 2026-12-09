@@ -16,6 +16,7 @@ import {
   type Toilet,
 } from "@/types/toilet";
 import { makePinIcon } from "./pinIcon";
+import { useMapStore } from "@/store/mapStore";
 
 type Props = {
   toilets: Toilet[];
@@ -23,7 +24,10 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-export function ClusteredMarkers({ toilets, selectedId, onSelect }: Props) {
+export function ClusteredMarkers({ toilets, selectedId: selectedIdProp, onSelect }: Props) {
+  // #75 — カードを閉じた後も、最後に選んだピンは選択中の見た目のままにする。
+  const highlightedId = useMapStore((s) => s.highlightedId);
+  const selectedId = selectedIdProp ?? highlightedId;
   const map = useMap();
   const groupRef = useRef<L.MarkerClusterGroup | null>(null);
   // SR 用ラベルの翻訳。a11y = marker/cluster 名、access = アクセスレベルのラベル、
