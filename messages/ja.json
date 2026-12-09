@@ -140,7 +140,8 @@
     "deepLinkMissing": "このトイレは見つかりません。削除されたか、リンクが無効です。",
     "deepLinkMissingAction": "地図に戻る",
     "dismissNotice": "閉じる",
-    "northBadge": "北方位"
+    "northBadge": "北方位",
+    "dataUpdated": "データの最終更新日: {date}"
   },
   "tab": {
     "map": "マップ",
