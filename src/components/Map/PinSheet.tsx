@@ -115,8 +115,15 @@ export function PinSheet() {
           ボトムシートが画面外へ伸びて上部見出しや操作ボタン(ここに行く/評価)が見切れる。
           シートを画面高の 85% に制限し、超過分はシート内スクロールにすることで、
           詳細量に依らず「ピンタップ → 詳細 → 行動」の 3 タップ動線を常に維持する。
+        WHY (max-sm:max-h-[calc(100%-200px)]):
+          スマホ幅ではカードが地図の大半を覆い、共有リンクや「View on map」で選んだピンが
+          カードの裏に隠れていた(#75)。地図の高さから 200px(上部の検索バー約 108px +
+          選択ピン約 64px + 余白)を引いた高さまでに抑え、カードの上に選択ピンが見える帯を残す。
+          収まらない内容は従来どおりカード内スクロール。sm 以上は従来どおり。
       */}
-      <div className="absolute inset-x-0 bottom-0 z-1000 mx-auto max-h-[85vh] w-full max-w-md overflow-y-auto border-t border-[var(--rule)] bg-[var(--paper)] p-4 pb-6">
+      <div
+        data-pin-sheet=""
+        className="absolute inset-x-0 bottom-0 z-1000 mx-auto max-h-[85vh] w-full max-w-md overflow-y-auto max-sm:max-h-[calc(100%-200px)] border-t border-[var(--rule)] bg-[var(--paper)] p-4 pb-6">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-[var(--ink)]">{name}</h2>
