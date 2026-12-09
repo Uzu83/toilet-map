@@ -140,7 +140,8 @@
     "deepLinkMissing": "This toilet could not be found. It may have been removed, or the link is invalid.",
     "deepLinkMissingAction": "Back to map",
     "dismissNotice": "Dismiss",
-    "northBadge": "North"
+    "northBadge": "North",
+    "dataUpdated": "Data last updated: {date}"
   },
   "tab": {
     "map": "Map",

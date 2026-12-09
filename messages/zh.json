@@ -140,7 +140,8 @@
     "deepLinkMissing": "找不到此厕所。可能已删除，或链接无效。",
     "deepLinkMissingAction": "返回地图",
     "dismissNotice": "关闭",
-    "northBadge": "北"
+    "northBadge": "北",
+    "dataUpdated": "数据最后更新：{date}"
   },
   "tab": {
     "map": "地图",

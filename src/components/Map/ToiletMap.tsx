@@ -25,6 +25,7 @@ import { SearchBar } from "./SearchBar";
 import { DeepLinkResolver } from "./DeepLinkResolver";
 import { AutoLocate } from "./AutoLocate";
 import { FlyToWatcher } from "./FlyToWatcher";
+import { DataUpdatedDate } from "./DataUpdatedDate";
 import { AddModeWatcher } from "./AddModeWatcher";
 import { PendingMarkers } from "./PendingMarkers";
 import { AddToiletFlow } from "./AddToiletFlow";
@@ -242,6 +243,7 @@ export default function ToiletMap() {
       <PinLegend />
       {showEmpty && <EmptyState filtered={filterActive} />}
       <PinSheet />
+      <DataUpdatedDate />
       <AddToiletFlow />
       {notice && (
         <div
